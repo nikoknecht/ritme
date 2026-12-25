@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Futile Devices oefenpiano</title>
-<meta name="claude:search" content="Interactieve pianoles in het Nederlands voor Futile Devices, zonder notenschrift. Vallende noten, bewegende 3D-handen met vingernummers, drie niveaus, traag tempo, herhalen en een stand die op je wacht. Je kunt ook een eigen MIDI-bestand laden, zoals in Synthesia. Abrikooskleurige pagina met een donkerblauw speelveld.">
+<meta name="claude:search" content="Interactieve pianoles in het Nederlands voor Futile Devices, zonder notenschrift. Vallende noten, bewegende 3D-handen met vingernummers, drie niveaus, traag tempo, herhalen en een stand die op je wacht. Met de klank van een opgenomen vleugel, pedaal en galm. Je kunt ook een eigen MIDI-bestand laden, zoals in Synthesia. Abrikooskleurige pagina met een donkerblauw speelveld.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Young+Serif&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffb978,#3b1f2f);--ink:light-dark(#1b2544,#ffe9d2);--deep:#16213f;--pan:light-dark(#ffd3a6,#50293d);--red:light-dark(#b3203a,#ff9a8a)}
@@ -43,7 +43,10 @@ ol{padding-left:22px;max-width:68ch}li{margin-block:8px}
 <button id="play">Speel</button><button id="next" hidden>Volgende noot</button><button id="wait" aria-pressed="false">Wacht op mij</button>
 <div class="seg" id="lev" role="group" aria-label="Niveau"><button data-v="1">Niveau 1</button><button data-v="2">2</button><button data-v="3">3</button></div>
 <div class="seg" id="hand" role="group" aria-label="Hand"><button data-v="L">Links</button><button data-v="B">Beide</button><button data-v="R">Rechts</button></div>
+<button id="ped" aria-pressed="true">Pedaal</button>
+<label class="t">Galm <input id="galm" type="range" min="0" max="100"></label>
 <label class="t">Tempo <input id="bpm" type="range" min="30" max="160"><output id="bo"></output></label>
+<span id="snd" role="status"></span>
 <select id="src" aria-label="Wat speel je" hidden><option value="echt">Het echte nummer</option><option value="les">Akkoordenoefening</option></select>
 <select id="loop" aria-label="Herhalen"><option value="all">Alles herhalen</option><option value="bar">Deze maat herhalen</option><option value="pair">Deze maat en de volgende</option><option value="four">Dit stuk van vier maten</option></select>
 <select id="key" aria-label="Toonsoort"><option value="0">Alleen witte toetsen</option><option value="4">Originele toonhoogte</option></select>
@@ -61,13 +64,13 @@ ol{padding-left:22px;max-width:68ch}li{margin-block:8px}
 <div><h2>Een ander nummer laden</h2><p>Heb je een MIDI-bestand (.mid)? Laad het hier. Je krijgt dan dezelfde vallende noten en handen. De vingers zijn bij een eigen bestand een ruwe schatting.</p>
 <p><label class="file">Kies MIDI-bestand<input id="mid" type="file" accept=".mid,.midi,audio/midi"></label> <button id="back" hidden>Terug naar Futile Devices</button></p><p id="msg" role="status"></p>
 <p>Het bestand blijft in je browser.</p></div></section>
-<footer>Noten: <a href="https://onlinesequencer.net/5519314">Futile Devices op Online Sequencer</a>, een versie van een gebruiker. Te grote grepen zijn ingekort en de vingers zijn berekend, dus kies gerust een andere vinger als die beter ligt.</footer></main>
+<footer>Noten: <a href="https://onlinesequencer.net/5519314">Futile Devices op Online Sequencer</a>, een versie van een gebruiker. Te grote grepen zijn ingekort en de vingers zijn berekend, dus kies gerust een andere vinger als die beter ligt. Pianoklank: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano</a> van Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, ingekort.</footer></main>
 <script>{
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');
 // Akkoorden in C: naam, linkerhand (vingers 5-2-1), rechterhand, vingers rechts
 const CH={ii7:['Dm7','F♯m7',[50,57,62],[65,69,72],[1,3,5]],sus:['G7sus4','B7sus4',[43,50,55],[65,67,72],[1,2,5]],v7:['G7','B7',[43,50,55],[65,67,71],[1,2,4]],ii:['Dm','F♯m',[50,57,62],[65,69,74],[1,2,5]],iv:['F','A',[41,48,53],[65,69,72],[1,3,5]],i3:['C/E','E/G♯',[40,48,52],[64,67,72],[1,2,5]]};
 const SEQ=['ii7','sus','v7','ii','ii7','sus','v7','ii','iv','i3','iv','i3'];
-const S={lev:'1',hand:'B',bpm:60,loop:'all',key:'4',names:'do',wait:false,src:'echt',v:2};
+const S={lev:'1',hand:'B',bpm:60,loop:'all',key:'4',names:'do',wait:false,src:'echt',galm:40,ped:true,v:2};
 try{const o=JSON.parse(localStorage.getItem('fd-piano')||'{}');if(o.v!=2)delete o.key;Object.assign(S,o,{v:2})}catch{}
 let real=null;const les=()=>!midi&&!(S.src=='echt'&&real);
 let song,midi=null,pos=0,on=false,gi=0,pend=null,last=0,lo=40,hi=76,flash={},hx={L:null,R:null},lastBar=-1;
@@ -90,7 +93,7 @@ function groups(){G=[];for(const x of song.n)if(sel(x)){const q=G[G.length-1];q&
 const barAt=()=>Math.floor(pos/song.bar+1e-6);
 let rng=[0,0];
 function range(){const b=(S.loop=='four'?Math.floor(barAt()/4)*4:barAt())*song.bar;rng=S.loop=='all'?[0,song.len]:[b,Math.min(song.len,b+song.bar*({bar:1,pair:2,four:4})[S.loop])]}
-function seek(t){pos=Math.max(0,t);pend=null;gi=G.findIndex(q=>q.t>=pos-1e-6);if(gi<0)gi=G.length;range();ui()}
+function seek(t){hush();pos=Math.max(0,t);pend=null;gi=G.findIndex(q=>q.t>=pos-1e-6);if(gi<0)gi=G.length;range();ui()}
 function cards(){
   const L=les();$('ch').textContent=midi?'Jouw bestand':L?'De akkoorden':'Stukken van vier maten';$('chp').textContent=L?'Tik op een akkoord om erheen te springen.':'Tik op een stuk om erheen te springen. Links staat welke noten je linkerhand daar speelt.';
   const box=$('cards');box.textContent='';const N=Math.ceil(song.len/song.bar);
@@ -102,21 +105,57 @@ function cards(){
 function say(){const b=barAt();if(b==lastBar&&!pend)return;
   if(b!=lastBar){lastBar=b;for(const e of $('cards').children)e.setAttribute('aria-current',+e.dataset.b==(les()?b:b-b%4))}
   $('say').textContent=pend?'Speel nu: '+pend.map(x=>nm(x.p)+' ('+(x.h=='L'?'links':'rechts')+' '+x.f+')').join(', '):!les()?'Maat '+(b+1)+' van '+Math.ceil(song.len/song.bar):'Maat '+(b+1)+' van '+SEQ.length+': '+CH[SEQ[b]||SEQ[0]][+S.key?1:0]}
-// Zachte pianoklank
-let ac,out;function audio(){try{if(!ac){ac=new AudioContext();out=ac.createDynamicsCompressor();const v=ac.createGain();v.gain.value=.55;v.connect(out);out.connect(ac.destination);out=v}if(ac.state=='suspended')ac.resume().catch(()=>{})}catch{}}
-function tone(p,d){if(!ac)return;const t=ac.currentTime,f=440*2**((p-69)/12),e=ac.createGain(),lp=ac.createBiquadFilter(),len=Math.max(.5,Math.min(d,4))+.7;
-  lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(6000,f*6),t);lp.frequency.exponentialRampToValueAtTime(f*1.5,t+1.2);
-  e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(.3,t+.008);e.gain.exponentialRampToValueAtTime(.08,t+.9);e.gain.exponentialRampToValueAtTime(.0005,t+len);lp.connect(e);e.connect(out);
-  [[1,1],[2,.4],[3,.16],[4,.07]].forEach(([m,a])=>{const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=f*m*(1+.0004*m*m);q.gain.value=a;o.connect(q);q.connect(lp);o.start(t);o.stop(t+len)})}
-const hit=(x)=>{tone(x.p,x.d*60/S.bpm);flash[x.p]=performance.now()};
-function advance(){if(!pend)return;pend.forEach(hit);done()}
+// Echte vleugel (opnames van een Yamaha C5) met pedaal en galm. Zolang de opnames laden, klinkt een simpele toon.
+let ac,dry,wet,quiet;const BUF={},voices=new Set(),rnd=a=>(Math.random()*2-1)*a;
+function room(){ // galm van een zaaltje: eerste weerkaatsingen en een staart die steeds doffer wordt
+  const sr=ac.sampleRate,n=Math.floor(sr*3),b=ac.createBuffer(2,n,sr);
+  for(let c=0;c<2;c++){const d=b.getChannelData(c);let l=0,l2=0;const pre=Math.floor(sr*.022);
+    for(let i=pre;i<n;i++){const t=(i-pre)/sr,k=.05+.4*Math.exp(-t*2.2);l+=k*(Math.random()*2-1-l);l2+=.5*(l-l2);d[i]=l2*Math.min(1,t/.045)*Math.exp(-t*2.5)}
+    [.013,.021,.029,.037,.046].forEach((t,i)=>{d[Math.floor(sr*(t+c*.0023*(i%2?1:-1)))]+=.3/(i+1.5)})}
+  return b}
+function setup(){if(ac)return;try{
+  ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+  const lim=ac.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=5;lim.knee.value=12;lim.attack.value=.004;lim.release.value=.25;lim.connect(ac.destination);
+  dry=ac.createGain();dry.connect(lim);wet=ac.createGain();const cv=ac.createConvolver(),lo=ac.createBiquadFilter();cv.buffer=room();lo.type='highpass';lo.frequency.value=170;wet.connect(lo);lo.connect(cv);cv.connect(lim);mix();
+  const L=[];for(let m=36;m<=69;m+=3)L.push('z'+m);for(let m=60;m<=84;m+=3)L.push('h'+m);let k=0;
+  const load=async q=>{const r=await fetch('klank/'+q+'.mp3');if(!r.ok)throw 0;const a=await r.arrayBuffer(),b=await new Promise((y,n)=>ac.decodeAudioData(a,y,n)),d=b.getChannelData(0);
+    let i=0;while(i<d.length&&Math.abs(d[i])<.004)i++;BUF[q]={b,o:Math.max(0,i/b.sampleRate-.003)};$('snd').textContent=++k<L.length?'Piano laden: '+Math.round(k/L.length*100)+'%':''};
+  (async()=>{for(let i=0;i<L.length;i+=5)await Promise.all(L.slice(i,i+5).map(load))})().catch(()=>{$('snd').textContent='De pianoklank kon niet laden. Je hoort nu een eenvoudige toon.'})}catch{}}
+const mix=()=>{if(!ac)return;wet.gain.value=(S.galm/100)*.6;dry.gain.value=.85-S.galm/500};
+function audio(){setup();if(!ac)return;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback';else if(!quiet&&/iP(hone|ad|od)/.test(navigator.userAgent)){ // ook hoorbaar met de stille stand aan
+    const n=800,w=new DataView(new ArrayBuffer(44+n)),t=(o,x)=>[...x].forEach((c,i)=>w.setUint8(o+i,c.charCodeAt(0)));t(0,'RIFF');w.setUint32(4,36+n,true);t(8,'WAVEfmt ');w.setUint32(16,16,true);w.setUint16(20,1,true);w.setUint16(22,1,true);w.setUint32(24,8000,true);w.setUint32(28,8000,true);w.setUint16(32,1,true);w.setUint16(34,8,true);t(36,'data');w.setUint32(40,n,true);for(let i=0;i<n;i++)w.setUint8(44+i,128);
+    quiet=new Audio('data:audio/wav;base64,'+btoa(String.fromCharCode(...new Uint8Array(w.buffer))));quiet.loop=true;quiet.play().catch(()=>{})}}catch{}
+  if(ac.state!='running')ac.resume().catch(()=>{})}
+const release=(v,c=.13)=>{if(!voices.delete(v))return;const t=Math.max(ac.currentTime,v.t0);v.g.gain.cancelScheduledValues(t);v.g.gain.setTargetAtTime(0,t,c);v.stop(t+c*7)};
+const hush=()=>{for(const v of [...voices])release(v,.25)};
+// vel 0-1; until = maattijd waarop de demper terugvalt (null = na 2,5 s)
+function tone(p,vel,until,delay=0){if(!ac)return;
+  for(const v of voices)if(v.p==p)release(v,.05);
+  if(voices.size>28)release(voices.values().next().value,.1);
+  const t=ac.currentTime+.004+delay,g=ac.createGain(),lp=ac.createBiquadFilter(),pan=ac.createStereoPanner?ac.createStereoPanner():ac.createGain();
+  if(pan.pan)pan.pan.value=Math.max(-.35,Math.min(.35,(p-62)/70));lp.type='lowpass';lp.Q.value=.3;lp.connect(g);g.connect(pan);pan.connect(dry);pan.connect(wet);
+  const hard=p>=60&&vel>.55||p>70,k=hard?'h':'z',root=Math.max(hard?60:36,Math.min(hard?84:69,Math.round(p/3)*3)),q=BUF[k+root];let stop;
+  if(q){const o=ac.createBufferSource();o.buffer=q.b;o.playbackRate.value=2**((p-root)/12);lp.frequency.value=1400+vel*vel*9000+(p-40)*25;
+    g.gain.value=(hard?1.8:3)*vel**1.4;o.connect(lp);o.start(t,q.o);stop=x=>{try{o.stop(x)}catch{}}}
+  else{const f=440*2**((p-69)/12),os=[[1,1],[2,.35],[3,.12]].map(([m,a])=>{const o=ac.createOscillator(),e=ac.createGain();o.frequency.value=f*m;e.gain.value=a;o.connect(e);e.connect(lp);o.start(t);o.stop(t+5);return o});
+    lp.frequency.value=f*4;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.25*vel,t+.01);g.gain.setTargetAtTime(0,t+.02,.7);stop=x=>os.forEach(o=>{try{o.stop(x)}catch{}})}
+  const v={p,g,stop,t0:t,until:until??null,at:t};voices.add(v)}
+const damp=()=>{for(const v of [...voices])if(v.until!=null?pos>=v.until:ac.currentTime>v.at+2.5)release(v);else if(ac.currentTime>v.at+7)voices.delete(v)};
+// een mens speelt de melodie voller, de begeleiding zacht, en nooit twee keer exact hetzelfde
+function hit(x,i=0){const beat=x.t%song.bar,wave=.05*Math.sin(x.t/(song.bar*4)*Math.PI*2-1);
+  const chord=song.n.filter(q=>q.h==x.h&&Math.abs(q.t-x.t)<.04&&q.p>x.p).length;
+  let v=x.h=='R'?(chord?.52:.76):.44;v+=wave+(beat<.01?.05:0)+rnd(.035);
+  const end=S.ped?Math.max(x.t+x.d,(Math.floor(x.t/song.bar+1e-6)+1)*song.bar+.06):x.t+x.d;
+  tone(x.p,Math.max(.2,Math.min(.95,v)),end,Math.max(0,.008+rnd(.007))+i*.005);flash[x.p]=performance.now()}
+function advance(){if(!pend)return;pend.forEach((x,i)=>hit(x,i));done()}
 function done(){pend=null;gi++;lastBar=-1;say()}
 function step(dt){
   if(pend)return;let np=pos+dt*S.bpm/60;
   while(gi<G.length&&G[gi].t<=np&&G[gi].t<rng[1]-1e-6){const q=G[gi];
     if(S.wait){pos=q.t;pend=[...q.n];say();return}
-    q.n.forEach(hit);gi++}
-  pos=np;if(pos>=rng[1]-1e-6){const r=rng;pos=r[0];gi=G.findIndex(q=>q.t>=pos-1e-6);if(gi<0)gi=G.length}
+    q.n.forEach((x,i)=>hit(x,i));gi++}
+  pos=np;if(pos>=rng[1]-1e-6){hush();const r=rng;pos=r[0];gi=G.findIndex(q=>q.t>=pos-1e-6);if(gi<0)gi=G.length}
   say()}
 let W=0,H=0;
 function size(){const d=Math.min(devicePixelRatio||1,2);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
@@ -240,23 +279,25 @@ async function load3d(){
     const r=Math.max(6.5,Math.min(11,kw*.26));g.textAlign='center';g.textBaseline='middle';
     for(const [x,y,f,d,h] of tags){g.fillStyle=d?(h=='L'?'#1463b8':'#c8283f'):'#fff6ecdd';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle=d?'#fff':'#5a3428';g.font='700 '+r*1.4+'px "DM Sans",sans-serif';g.fillText(f,x,y+r*.08)}}}
 load3d().then(f=>H3=f).catch(e=>console.warn('3D-handen niet beschikbaar',e));
-function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(on)step(dt);if(W)draw(now);requestAnimationFrame(frame)}
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(on)step(dt);if(ac&&voices.size)damp();if(W)draw(now);requestAnimationFrame(frame)}
 function save(){try{localStorage.setItem('fd-piano',JSON.stringify(S))}catch{}}
 function ui(){$('play').textContent=on?'Pauze':'Speel';$('next').hidden=!S.wait;$('wait').setAttribute('aria-pressed',S.wait);
   for(const id of ['lev','hand'])for(const e of $(id).children)e.setAttribute('aria-pressed',e.dataset.v==S[id]);
-  for(const id of ['bpm','loop','key','names','src'])$(id).value=S[id];$('bo').textContent=S.bpm;$('lev').hidden=$('key').hidden=!!midi;$('back').hidden=!midi;$('src').hidden=!!midi||!real}
-const toggle=()=>{audio();on=!on;ui()},go=()=>{audio();if(!on){on=true;ui()}advance()};
+  for(const id of ['bpm','loop','key','names','src'])$(id).value=S[id];$('bo').textContent=S.bpm;$('galm').value=S.galm;$('ped').setAttribute('aria-pressed',S.ped);$('lev').hidden=$('key').hidden=!!midi;$('back').hidden=!midi;$('src').hidden=!!midi||!real}
+const toggle=()=>{audio();on=!on;if(!on)hush();ui()},go=()=>{audio();if(!on){on=true;ui()}advance()};
 $('play').onclick=toggle;$('next').onclick=go;
 $('wait').onclick=()=>{S.wait=!S.wait;if(!S.wait&&pend){pend=null;lastBar=-1}save();ui();say()};
 for(const id of ['lev','hand'])$(id).onclick=e=>{const v=e.target.dataset.v;if(!v)return;S[id]=v;save();id=='lev'?build():groups();seek(barAt()*song.bar);lastBar=-1;say()};
 $('bpm').oninput=e=>{S.bpm=+e.target.value;save();ui()};
+$('galm').oninput=e=>{S.galm=+e.target.value;save();mix()};
+$('ped').onclick=()=>{S.ped=!S.ped;save();ui()};
 $('loop').onchange=e=>{S.loop=e.target.value;save();range()};
 for(const id of ['key','names','src'])$(id).onchange=e=>{S[id]=e.target.value;save();build()};
 addEventListener('keydown',e=>{if(/INPUT|SELECT|BUTTON/.test(e.target.tagName))return;if(e.code=='Space'){e.preventDefault();S.wait&&on?go():toggle()}if(e.code=='ArrowRight'&&S.wait)go()});
 cv.onpointerdown=e=>{audio();const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(y<KT||y>KT+KH)return;let p=null;
   for(let i=lo;i<=hi;i++)if(blk(i)&&y<KT+KH*.6&&Math.abs(x-kx(i))<kw*.31)p=i;
   if(p==null)for(let i=lo;i<=hi;i++)if(!blk(i)&&Math.abs(x-kx(i))<=kw/2)p=i;
-  if(p==null)return;tone(p,1);flash[p]=performance.now();if(pend){pend=pend.filter(q=>q.p!=p);pend.length?say():done()}};
+  if(p==null)return;tone(p,.68,null);flash[p]=performance.now();if(pend){pend=pend.filter(q=>q.p!=p);pend.length?say():done()}};
 // MIDI lezen
 function parse(buf){const d=new DataView(buf),str=i=>String.fromCharCode(...new Uint8Array(buf,i,4));if(str(0)!='MThd')throw 0;
   const div=d.getUint16(12);if(div&0x8000)throw 0;let i=8+d.getUint32(4),bpm=0,bar=0;const tr=[];
@@ -279,6 +320,6 @@ $('mid').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const m=p
 $('back').onclick=()=>{midi=null;on=false;pos=0;S.bpm=60;$('msg').textContent='';build()};
 window.claude?.hot?.snapshot?.(()=>({S,midi,pos}));
 const start=async d=>{try{real=(await import('./noten.js')).default}catch{}
-  if(d?.S){Object.assign(S,d.S);midi=d.midi||null;pos=d.pos||0}build();requestAnimationFrame(t=>{last=t;frame(t)})};
+  if(d?.S){Object.assign(S,d.S);midi=d.midi||null;pos=d.pos||0}setup();build();requestAnimationFrame(t=>{last=t;frame(t)})};
 window.claude?.hot?.ready?window.claude.hot.ready(start):start({});
 }</script></body></html>
