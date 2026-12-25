@@ -1,12 +1,12 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Futile Devices oefenpiano</title>
-<meta name="claude:search" content="Interactieve pianoles in het Nederlands voor de akkoorden van Futile Devices, zonder notenschrift. Vallende noten, getekende handen met vingernummers, drie niveaus, traag tempo, herhalen en een stand die op je wacht. Je kunt ook een eigen MIDI-bestand laden, zoals in Synthesia. Abrikooskleurige pagina met een donkerblauw speelveld.">
+<meta name="claude:search" content="Interactieve pianoles in het Nederlands voor de akkoorden van Futile Devices, zonder notenschrift. Vallende noten, bewegende 3D-handen met vingernummers, drie niveaus, traag tempo, herhalen en een stand die op je wacht. Je kunt ook een eigen MIDI-bestand laden, zoals in Synthesia. Abrikooskleurige pagina met een donkerblauw speelveld.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Young+Serif&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffb978,#3b1f2f);--ink:light-dark(#1b2544,#ffe9d2);--deep:#16213f;--pan:light-dark(#ffd3a6,#50293d);--red:light-dark(#b3203a,#ff9a8a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}a{color:inherit}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif;overflow-x:clip}
 .w{max-width:1240px;margin:auto;padding-inline:16px}
 header{padding-block:20px 14px}
@@ -34,7 +34,7 @@ ol{padding-left:22px;max-width:68ch}li{margin-block:8px}
 .file{display:inline-flex;align-items:center;background:var(--ink);color:var(--bg)}.file input{position:absolute;opacity:0;width:1px;height:1px}
 #msg{font-weight:700;color:var(--red)}footer{padding-block:20px 40px;font-size:14px}
 [hidden]{display:none!important}
-</style></head><body>
+</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","gltf":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js"}}</script></head><body>
 <header class="w"><h1>Futile Devices</h1><p id="intro">Vereenvoudigde begeleiding op de akkoorden van Sufjan Stevens. Geel is je rechterhand, blauw je linkerhand. De nummers zijn je vingers, met je duim als 1.</p></header>
 <div class="stage"><div class="w"><div id="say" aria-live="polite"></div></div>
 <canvas id="c" role="img" aria-label="Vallende noten boven een pianoklavier met twee handen"></canvas>
@@ -58,7 +58,7 @@ ol{padding-left:22px;max-width:68ch}li{margin-block:8px}
 <li>Lukt het op de witte toetsen? Kies dan “Originele toonhoogte” om met de opname mee te spelen.</li></ol></div>
 <div><h2>De exacte noten spelen</h2><p>Heb je een MIDI-bestand (.mid) van het nummer? Laad het hier. Je krijgt dan dezelfde vallende noten en handen. De vingers zijn bij een eigen bestand een schatting.</p>
 <p><label class="file">Kies MIDI-bestand<input id="mid" type="file" accept=".mid,.midi,audio/midi"></label> <button id="back" hidden>Terug naar de les</button></p><p id="msg" role="status"></p>
-<p>Het bestand blijft in je browser.</p></div></section>
+<p>Het bestand blijft in je browser. Hier staan pianoversies: <a href="https://musescore.com/song/futile_devices-1625606">MuseScore</a> (account nodig), <a href="https://midistax.com/sufjan-stevens/futile-devices-3051">Midistax</a> (betalend) en <a href="https://www.patreon.com/AtlanticNotes/posts/easy-midi-sufjan-153990521">Atlantic Notes, makkelijke versie</a> (Patreon).</p></div></section>
 <footer>Dit is een eigen arrangement en geen noot-voor-nootversie van de opname. Akkoorden komen van online akkoordenbladen. De originele toonhoogte (mi groot) is daaruit afgeleid. De volgorde en het aantal maten zijn vereenvoudigd, dus vergelijk met de opname.</footer></main>
 <script>{
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');
@@ -138,7 +138,8 @@ function draw(now){
   g.font='500 '+Math.min(13,kw*.58)+'px "DM Sans",sans-serif';
   for(let p=lo;p<=hi;p++)if(!blk(p)){const x=kx(p);g.fillStyle=act[p]?COL[act[p]]:fl(p)?'#ffe0b8':'#fbfaf6';rr(x-kw/2+.5,KT,kw-1,KH,4);g.fillStyle=act[p]?COL[act[p]]:'#cfd6ea';g.fillText(nm(p),x,KT-11)}
   for(let p=lo;p<=hi;p++)if(blk(p)){g.fillStyle=act[p]?COL[act[p]]:fl(p)?'#8f6d4a':'#0b1020';rr(kx(p)-kw*.31,KT,kw*.62,KH*.6,3)}
-  hand('L',act);hand('R',act)}
+  if(H3)H3(act);else{hand('L',act);hand('R',act)}}
+let H3=null;
 // Handen: maten in toetsbreedtes (u), rechterhand; links is het spiegelbeeld
 const NX=[-2.15,-1.1,-.12,.88,1.85],LEN=[.55,1.95,2.25,2.05,1.5],KN=[[-1.5,1.25],[-1.12,.12],[-.38,-.08],[.38,.02],[1.08,.34]],RT=[.36,.31,.32,.31,.27],RB=[.46,.42,.43,.41,.36];
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -175,6 +176,67 @@ function hand(h,act){
     const n=p[9],R=Math.max(6.5,u*.27);g.fillStyle=d?(h=='L'?'#1463b8':'#c8283f'):'#fff3e6';g.beginPath();g.arc(n[0],n[1],R,0,7);g.fill();
     g.fillStyle=d?'#fff':'#5a3428';g.font='700 '+R*1.4+'px "DM Sans",sans-serif';g.fillText(i+1,n[0],n[1]+R*.08)});
   g.restore()}
+// 3D-handen: skelet volgt de noten. Maten in meter, assen: x rechts, y naar de toetsen toe, z omhoog.
+async function load3d(){
+  const [T,{GLTFLoader},{default:b64}]=await Promise.all([import('three'),import('gltf'),import('./hand-model.js')]);
+  const V=T.Vector3,Q=T.Quaternion,bin=Uint8Array.from(atob(b64),c=>c.charCodeAt(0)).buffer;
+  const rd=new T.WebGLRenderer({alpha:true,antialias:true});rd.shadowMap.enabled=true;rd.shadowMap.type=T.PCFSoftShadowMap;
+  const sc=new T.Scene(),cam=new T.OrthographicCamera(0,1,1,0,-2000,2000);
+  sc.add(new T.HemisphereLight('#fff8f2','#9a7466',1.6));
+  const sun=new T.DirectionalLight('#fff0dc',2.6);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);sun.shadow.radius=5;sun.shadow.bias=-.002;sc.add(sun,sun.target);
+  const floor=new T.Mesh(new T.PlaneGeometry(1,1),new T.ShadowMaterial({opacity:.34}));floor.receiveShadow=true;sc.add(floor);
+  const FN=['thumb','index-finger','middle-finger','ring-finger','pinky-finger'],JN=['metacarpal','phalanx-proximal','phalanx-intermediate','phalanx-distal','tip'];
+  const TX=[-.052,-.0255,-.002,.0215,.045],TY=[.094,.143,.153,.146,.122],basis=new Q().setFromRotationMatrix(new T.Matrix4().set(0,0,1,0, 0,-1,0,0, 1,0,0,0, 0,0,0,1)),X=new V(1,0,0),Z=new V(0,0,1);
+  const make=async h=>{
+    const o=(await new GLTFLoader().parseAsync(bin.slice(0),'')).scene,G=new T.Group(),B={},R={};let mesh;
+    o.traverse(n=>{if(n.isBone)B[n.name]=n;if(n.isSkinnedMesh)mesh=n});
+    const w=B.wrist.position.clone();
+    for(const k in B){R[k]={p:B[k].position.clone().sub(w).applyQuaternion(basis),q:basis.clone().multiply(B[k].quaternion)};G.add(B[k])}
+    mesh.material=new T.MeshStandardMaterial({color:'#d3a48c',roughness:.6});mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;G.add(mesh);
+    const prof=[[.024,.014],[.031,.012],[.034,.004],[.034,-.012],[.032,-.016],[.035,-.022],[.038,-.08],[.044,-.3]].map(a=>new T.Vector2(...a));
+    const sl=new T.Mesh(new T.LatheGeometry(prof,40),new T.MeshStandardMaterial({color:h=='L'?'#4f8fcb':'#e2a63a',roughness:.95,side:T.DoubleSide}));sl.castShadow=sl.receiveShadow=true;sl.scale.z=.8;G.add(sl);
+    const ch=FN.map((f,i)=>JN.filter(j=>i||j!='phalanx-intermediate').slice(i?1:0).map(j=>f+'-'+j));
+    const nail=new T.SphereGeometry(1,20,12),nm=new T.MeshStandardMaterial({color:'#f0cdbf',roughness:.32});
+    ch.forEach((c,i)=>{const t=R[c[c.length-1]],n=new T.Mesh(nail,nm),up=i?Z.clone():new V(0,1,0).applyQuaternion(t.q),d=t.p.clone().sub(R[c[c.length-2]].p).normalize();
+      up.addScaledVector(d,-up.dot(d)).normalize();const iq=t.q.clone().invert(),e=i==4?.82:i?1:1.2;
+      n.quaternion.copy(iq).multiply(new Q().setFromRotationMatrix(new T.Matrix4().makeBasis(d.clone().cross(up),d,up)));
+      n.position.copy(up.clone().multiplyScalar(.0047*e).addScaledVector(d,.001)).applyQuaternion(iq);n.scale.set(.0052*e,.0068*e,.0022);B[c[c.length-1]].add(n)});
+    sc.add(G);return{G,B,R,sl,ch,cur:null}};
+  const hands={L:await make('L'),R:await make('R')};
+  const solve=(H,i,base,pq,goal)=>{ // buig de gewrichten tot de lengte klopt, richt daarna de vinger naar de toets
+    const c=H.ch[i],P=c.map(k=>H.R[k].p),fk=a=>{const q=new Q(),p=[P[0].clone()],rot=[q.clone()];
+      for(let j=1;j<c.length;j++){p.push(P[j].clone().sub(P[j-1]).applyQuaternion(q).add(p[j-1]));
+        if(j<c.length-1){const ax=(i?P[c.length-1].clone().sub(P[0]).cross(Z).normalize():X.clone().applyQuaternion(H.R[c[j]].q)).applyQuaternion(q);q.premultiply(new Q().setFromAxisAngle(ax,-a*(i?(j==1?1:.62):(j==1?.5:1))))}rot.push(q.clone())}return{p,rot}};
+    const b=P[0].clone().applyQuaternion(pq).add(base),need=goal.distanceTo(b);let lo=-.12,hi=i?1.75:1.2,r;
+    for(let n=0;n<14;n++){const m=(lo+hi)/2;r=fk(m);r.p[c.length-1].distanceTo(r.p[0])>need?lo=m:hi=m}
+    const d=r.p[c.length-1].clone().sub(r.p[0]).applyQuaternion(pq).normalize(),al=new Q().setFromUnitVectors(d,goal.clone().sub(b).normalize()).multiply(pq);
+    c.forEach((k,j)=>{H.B[k].position.copy(r.p[j]).sub(r.p[0]).applyQuaternion(al).add(b);H.B[k].quaternion.copy(al).multiply(r.rot[j]).multiply(H.R[k].q)});
+    return H.B[c[1]].position.clone().lerp(H.B[c[2]].position,i?.15:.4)};
+  let sw=0,sh=0;
+  return act=>{
+    const vh=H-KT,dpr=Math.min(devicePixelRatio||1,2),U=kw/.0235,k=calm.matches?1:.22,tags=[];
+    if(sw!=W||sh!=vh){sw=W;sh=vh;rd.setPixelRatio(dpr);rd.setSize(W,vh,false);cam.right=W;cam.top=vh;cam.updateProjectionMatrix();floor.scale.set(W*2,vh*2,1);floor.position.set(W/2,vh/2,0);
+      sun.position.set(W/2-260,vh/2+300,620);sun.target.position.set(W/2,vh/2,0);const c=sun.shadow.camera,m=W*.62+60;c.left=-m;c.right=m;c.top=m;c.bottom=-m;c.near=1;c.far=2000;c.updateProjectionMatrix()}
+    for(const h of 'LR'){const o=hands[h],s=h=='R'?1:-1,b=barAt()*song.bar,m={};o.G.visible=sel({h});if(!o.G.visible)continue;
+      for(const x of song.n)if(x.h==h&&x.t+x.d>(midi?pos:b)&&x.t<b+song.bar&&!(x.f in m))m[x.f]=x.p;
+      const fs=Object.keys(m).map(Number).sort();if(!fs.length&&!o.cur){o.G.visible=false;continue}
+      const down=f=>m[f]!=null&&act[m[f]]==h;
+      if(fs.length){const g0=f=>[s*kx(m[f])/U,(vh-KH*(blk(m[f])?.46:f==1?.86:.68))/U],a=fs[0],z=fs[fs.length-1];
+        let yaw=0;if(a!=z){const p=g0(a),q=g0(z);yaw=Math.max(-.22,Math.min(.22,.5*(Math.atan2(q[1]-p[1],q[0]-p[0])-Math.atan2(TY[z-1]-TY[a-1],TX[z-1]-TX[a-1]))))}
+        const cy=Math.cos(yaw),sy=Math.sin(yaw),nat=f=>[TX[f-1]*cy-TY[f-1]*sy,TX[f-1]*sy+TY[f-1]*cy],av=i=>fs.reduce((t,f)=>t+g0(f)[i]-nat(f)[i],0)/fs.length;
+        const wx=av(0),wy=av(1),t=[[wx,wy,yaw]];
+        for(let f=1;f<=5;f++){if(f in m){t.push([...g0(f),down(f)?.006:.013]);continue}
+          let x=wx+nat(f)[0];const p=fs.filter(q=>q<f).pop(),n=fs.find(q=>q>f);if(p)x=Math.max(x,g0(p)[0]+.019*(f-p));if(n)x=Math.min(x,g0(n)[0]-.019*(n-f));t.push([x,wy+nat(f)[1]-.004,.017])}
+        o.cur=o.cur?o.cur.map((r,i)=>r.map((v,j)=>v+(t[i][j]-v)*(i&&j==2?Math.min(1,k*2):k))):t}
+      const [wx,wy,yaw]=o.cur[0],pq=new Q().setFromAxisAngle(Z,yaw).multiply(new Q().setFromAxisAngle(X,.07)),base=new V(wx,wy,.036);
+      o.G.scale.set(s*U,U,U);
+      for(const n in o.R){o.B[n].position.copy(o.R[n].p).applyQuaternion(pq).add(base);o.B[n].quaternion.copy(pq).multiply(o.R[n].q)}
+      o.sl.position.copy(base);o.sl.position.z-=.003;o.sl.quaternion.setFromAxisAngle(Z,yaw*.6);
+      for(let i=0;i<5;i++){const q=solve(o,i,base,pq,new V(...o.cur[i+1]));tags.push([s*q.x*U,KT+vh-q.y*U,i+1,down(i+1),h])}}
+    rd.render(sc,cam);g.drawImage(rd.domElement,0,KT,W,vh);
+    const r=Math.max(6.5,Math.min(11,kw*.26));g.textAlign='center';g.textBaseline='middle';
+    for(const [x,y,f,d,h] of tags){g.fillStyle=d?(h=='L'?'#1463b8':'#c8283f'):'#fff6ecdd';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle=d?'#fff':'#5a3428';g.font='700 '+r*1.4+'px "DM Sans",sans-serif';g.fillText(f,x,y+r*.08)}}}
+load3d().then(f=>H3=f).catch(e=>console.warn('3D-handen niet beschikbaar',e));
 function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(on)step(dt);if(W)draw(now);requestAnimationFrame(frame)}
 function save(){try{localStorage.setItem('fd-piano',JSON.stringify(S))}catch{}}
 function ui(){$('play').textContent=on?'Pauze':'Speel';$('next').hidden=!S.wait;$('wait').setAttribute('aria-pressed',S.wait);
