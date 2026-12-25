@@ -20,7 +20,7 @@ canvas{display:block;width:100%;height:min(74vh,660px);min-height:450px;touch-ac
 button,select,.file{font:500 16px "DM Sans",system-ui,sans-serif;min-height:44px;border-radius:22px;border:1.5px solid currentColor;background:none;color:inherit;padding:8px 16px;cursor:pointer}
 button:focus-visible,select:focus-visible,input:focus-visible,.file:focus-within{outline:3px solid #7cc4ff;outline-offset:2px}
 #play,#next{background:#ffb978;color:#16213f;border-color:#ffb978;font-weight:700}#play{min-width:116px}
-.seg{display:flex}.seg button{border-radius:0;margin-left:-1.5px;padding-inline:13px}.seg button:first-child{border-radius:22px 0 0 22px;margin:0}.seg button:last-child{border-radius:0 22px 22px 0}
+.seg{display:flex}.seg button{border-radius:0;margin-left:-1.5px;padding-inline:13px}.seg button:first-child{border-radius:22px 0 0 22px;margin:0}.seg button:last-child,#lev button:has(+[hidden]){border-radius:0 22px 22px 0}
 .stage [aria-pressed=true]{background:#fff;color:#16213f}
 label.t{display:flex;gap:10px;align-items:center;min-height:44px}input[type=range]{width:150px;accent-color:#ffb978}
 .stage option{color:#16213f;background:#fff}
@@ -36,7 +36,7 @@ ol{padding-left:22px;max-width:68ch}li{margin-block:8px}
 [hidden]{display:none!important}
 @media(orientation:landscape) and (max-height:500px){canvas{height:88vh;min-height:300px}}
 </style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","gltf":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js"}}</script></head><body>
-<header class="w"><h1>Futile Devices</h1><p id="intro">Het nummer van Sufjan Stevens, met de melodie rechts en de begeleiding links. Geel is je rechterhand, blauw je linkerhand. De nummers zijn je vingers, met je duim als 1.</p></header>
+<header class="w"><h1>Futile Devices</h1><p id="intro">De pianoversie uit Call Me by Your Name, met de melodie rechts en de begeleiding links. Geel is je rechterhand, blauw je linkerhand. De nummers zijn je vingers, met je duim als 1.</p></header>
 <div class="stage"><div class="w"><div id="say" aria-live="polite"></div></div>
 <canvas id="c" role="img" aria-label="Vallende noten boven een pianoklavier met twee handen"></canvas>
 <div class="w bar">
@@ -47,7 +47,7 @@ ol{padding-left:22px;max-width:68ch}li{margin-block:8px}
 <label class="t">Galm <input id="galm" type="range" min="0" max="100"></label>
 <label class="t">Tempo <input id="bpm" type="range" min="30" max="160"><output id="bo"></output></label>
 <span id="snd" role="status"></span>
-<select id="src" aria-label="Wat speel je" hidden><option value="echt">Het echte nummer</option><option value="les">Akkoordenoefening</option></select>
+<select id="src" aria-label="Wat speel je" hidden><option value="film">Filmversie</option><option value="echt">Uitgebreide versie</option><option value="les">Akkoordenoefening</option></select>
 <select id="loop" aria-label="Herhalen"><option value="all">Alles herhalen</option><option value="bar">Deze maat herhalen</option><option value="pair">Deze maat en de volgende</option><option value="four">Dit stuk van vier maten</option></select>
 <select id="key" aria-label="Toonsoort"><option value="0">Alleen witte toetsen</option><option value="4">Originele toonhoogte</option></select>
 <select id="names" aria-label="Notennamen"><option value="do">do re mi</option><option value="c">C D E</option></select>
@@ -55,29 +55,29 @@ ol{padding-left:22px;max-width:68ch}li{margin-block:8px}
 <main class="w">
 <section><h2 id="ch">De akkoorden</h2><p id="chp">Tik op een akkoord om erheen te springen.</p><div id="cards"></div></section>
 <section class="two"><div><h2>Zo leer je het</h2><ol>
-<li>Begin links op niveau 2. Je linkerhand speelt bijna overal hetzelfde patroon: la, fa♯, do♯, fa♯, la, mi, fa♯. Laat je hand meedraaien, dan haal je de mi met je duim.</li>
+<li>Begin links op niveau 2. Je linkerhand speelt bijna overal hetzelfde patroon: mi, la, fa♯, do♯, fa♯, la, mi, la. Soms wordt de do♯ een si. Laat je hand meedraaien, dan haal je de mi met je duim.</li>
 <li>Kies “Dit stuk van vier maten” en zet “Wacht op mij” aan. Speel de noot op je echte piano en tik dan op “Volgende noot”.</li>
 <li>Kan je linkerhand het zonder kijken? Kies dan “Rechts” en leer de melodie apart.</li>
 <li>Zet ze samen op niveau 1, met links één noot per maat. Ga daarna naar niveau 2, met de volledige linkerhand.</li>
-<li>Op niveau 3 speelt rechts ook de extra stemmen. Gebruik het rechterpedaal, zodat lange noten doorklinken.</li>
-<li>Zijn de zwarte toetsen lastig? Kies “Alleen witte toetsen”. Je speelt dan hetzelfde, maar lager dan de opname. Het volle tempo is 142.</li></ol></div>
+<li>Gebruik het rechterpedaal, zodat de noten doorklinken. Wil je meer uitdaging? Kies dan “Uitgebreide versie” op niveau 3, met extra stemmen rechts.</li>
+<li>Zijn de zwarte toetsen lastig? Kies “Alleen witte toetsen”. Je speelt dan hetzelfde, maar lager dan de opname. Het volle tempo is 140.</li></ol></div>
 <div><h2>Een ander nummer laden</h2><p>Heb je een MIDI-bestand (.mid)? Laad het hier. Je krijgt dan dezelfde vallende noten en handen. De vingers zijn bij een eigen bestand een ruwe schatting.</p>
 <p><label class="file">Kies MIDI-bestand<input id="mid" type="file" accept=".mid,.midi,audio/midi"></label> <button id="back" hidden>Terug naar Futile Devices</button></p><p id="msg" role="status"></p>
 <p>Het bestand blijft in je browser.</p></div></section>
-<footer>Noten: <a href="https://onlinesequencer.net/5519314">Futile Devices op Online Sequencer</a>, een versie van een gebruiker. Te grote grepen zijn ingekort en de vingers zijn berekend, dus kies gerust een andere vinger als die beter ligt. Pianoklank: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano</a> van Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, ingekort.</footer></main>
+<footer>Filmversie: <a href="https://enpimusic.blogspot.com/2018/02/call-me-by-your-name-soundtrack-futile.html">bladmuziek van ENPI music</a>. Uitgebreide versie: <a href="https://onlinesequencer.net/5519314">Online Sequencer</a>. Te grote grepen zijn ingekort en de vingers zijn berekend, dus kies gerust een andere vinger als die beter ligt. Pianoklank: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano</a> van Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, ingekort.</footer></main>
 <script>{
 const $=i=>document.getElementById(i),cv=$('c'),g=cv.getContext('2d');
 // Akkoorden in C: naam, linkerhand (vingers 5-2-1), rechterhand, vingers rechts
 const CH={ii7:['Dm7','F♯m7',[50,57,62],[65,69,72],[1,3,5]],sus:['G7sus4','B7sus4',[43,50,55],[65,67,72],[1,2,5]],v7:['G7','B7',[43,50,55],[65,67,71],[1,2,4]],ii:['Dm','F♯m',[50,57,62],[65,69,74],[1,2,5]],iv:['F','A',[41,48,53],[65,69,72],[1,3,5]],i3:['C/E','E/G♯',[40,48,52],[64,67,72],[1,2,5]]};
 const SEQ=['ii7','sus','v7','ii','ii7','sus','v7','ii','iv','i3','iv','i3'];
-const S={lev:'1',hand:'B',bpm:60,loop:'all',key:'4',names:'do',wait:false,src:'echt',galm:40,ped:true,v:2};
-try{const o=JSON.parse(localStorage.getItem('fd-piano')||'{}');if(o.v!=2)delete o.key;Object.assign(S,o,{v:2})}catch{}
-let real=null;const les=()=>!midi&&!(S.src=='echt'&&real);
+const S={lev:'1',hand:'B',bpm:60,loop:'all',key:'4',names:'do',wait:false,src:'film',galm:40,ped:true,v:3};
+try{const o=JSON.parse(localStorage.getItem('fd-piano')||'{}');if(!(o.v>=2))delete o.key;if(o.v!=3)delete o.src;Object.assign(S,o,{v:3})}catch{}
+let real=null;const les=()=>!midi&&!(real&&real[S.src]);
 let song,midi=null,pos=0,on=false,gi=0,pend=null,last=0,lo=40,hi=76,flash={},hx={L:null,R:null},lastBar=-1;
 const NM={do:['do','do♯','re','re♯','mi','fa','fa♯','sol','sol♯','la','la♯','si'],c:['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B']};
 const nm=p=>NM[S.names][p%12],blk=p=>[1,3,6,8,10].includes(p%12);
 function build(){
-  if(midi)song=midi;else if(!les())song={n:real.lv[S.lev].map(([t,d,p,h,f])=>({t,d,p:p+(+S.key-4),h:h?'R':'L',f})),len:real.len,bar:real.bar};else{const k=+S.key,n=[];
+  if(midi)song=midi;else if(!les())song={n:(real[S.src].lv[S.lev]||real[S.src].lv[2]).map(([t,d,p,h,f])=>({t,d,p:p+(+S.key-4),h:h?'R':'L',f})),len:real[S.src].len,bar:real[S.src].bar};else{const k=+S.key,n=[];
     SEQ.forEach((c,b)=>{const [,,l,r,f]=CH[c],t=b*4,L=(i,a,d)=>n.push({t:t+a,d,p:l[i]+k,h:'L',f:[5,2,1][i]}),R=(i,a,d)=>n.push({t:t+a,d,p:r[i]+k,h:'R',f:f[i]});
       if(S.lev=='1'){L(0,0,3.8);[0,1,2].forEach(i=>R(i,0,3.8))}
       if(S.lev=='2'){L(0,0,3.8);[0,1,2,1].forEach((i,j)=>R(i,j,.95))}
@@ -283,7 +283,7 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(on)step(dt
 function save(){try{localStorage.setItem('fd-piano',JSON.stringify(S))}catch{}}
 function ui(){$('play').textContent=on?'Pauze':'Speel';$('next').hidden=!S.wait;$('wait').setAttribute('aria-pressed',S.wait);
   for(const id of ['lev','hand'])for(const e of $(id).children)e.setAttribute('aria-pressed',e.dataset.v==S[id]);
-  for(const id of ['bpm','loop','key','names','src'])$(id).value=S[id];$('bo').textContent=S.bpm;$('galm').value=S.galm;$('ped').setAttribute('aria-pressed',S.ped);$('lev').hidden=$('key').hidden=!!midi;$('back').hidden=!midi;$('src').hidden=!!midi||!real}
+  for(const id of ['bpm','loop','key','names','src'])$(id).value=S[id];$('bo').textContent=S.bpm;$('galm').value=S.galm;$('ped').setAttribute('aria-pressed',S.ped);const two=!midi&&real&&S.src=='film';$('lev').children[2].hidden=two;if(two&&S.lev=='3')$('lev').children[1].setAttribute('aria-pressed',true);$('lev').hidden=$('key').hidden=!!midi;$('back').hidden=!midi;$('src').hidden=!!midi||!real}
 const toggle=()=>{audio();on=!on;if(!on)hush();ui()},go=()=>{audio();if(!on){on=true;ui()}advance()};
 $('play').onclick=toggle;$('next').onclick=go;
 $('wait').onclick=()=>{S.wait=!S.wait;if(!S.wait&&pend){pend=null;lastBar=-1}save();ui();say()};
