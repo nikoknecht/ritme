@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Oefenpiano</title>
-<meta name="claude:search" content="Oefenpiano in het Nederlands zonder notenschrift, met een menu voor Parfum d’étoiles en Futile Devices. Vallende noten, bewegende 3D-handen met vingernummers, drie niveaus, traag tempo, herhalen en een stand die op je wacht. Met de klank van een opgenomen vleugel, pedaal en galm. Je kunt ook een eigen MIDI-bestand laden, zoals in Synthesia. Abrikooskleurige pagina met een donkerblauw speelveld.">
+<meta name="claude:search" content="Oefenpiano in het Nederlands zonder notenschrift, met een menu voor Mystery of Love, Parfum d’étoiles en Futile Devices. Vallende noten, bewegende 3D-handen met vingernummers, drie niveaus, traag tempo, herhalen en een stand die op je wacht. Met de klank van een opgenomen vleugel, pedaal en galm. Je kunt ook een eigen MIDI-bestand laden, zoals in Synthesia. Abrikooskleurige pagina met een donkerblauw speelveld.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Young+Serif&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffb978,#3b1f2f);--ink:light-dark(#1b2544,#ffe9d2);--deep:#16213f;--pan:light-dark(#ffd3a6,#50293d);--red:light-dark(#b3203a,#ff9a8a)}
@@ -37,7 +37,7 @@ ol{padding-left:22px;max-width:68ch}li{margin-block:8px}
 [hidden]{display:none!important}
 @media(orientation:landscape) and (max-height:500px){canvas{height:88vh;min-height:300px}}
 </style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js","gltf":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js"}}</script></head><body>
-<header class="w"><h1 id="ttl">Futile Devices</h1><label class="pick">Nummer <select id="src"><option value="parfum">Parfum d’étoiles</option><option value="film">Futile Devices, filmversie</option><option value="echt">Futile Devices, uitgebreid</option><option value="les">Futile Devices, akkoordenoefening</option></select></label><p id="intro"><span id="over"></span> Geel is je rechterhand, blauw je linkerhand. De nummers zijn je vingers, met je duim als 1.</p></header>
+<header class="w"><h1 id="ttl">Futile Devices</h1><label class="pick">Nummer <select id="src"><option value="mol">Mystery of Love</option><option value="parfum">Parfum d’étoiles</option><option value="film">Futile Devices, filmversie</option><option value="echt">Futile Devices, uitgebreid</option><option value="les">Futile Devices, akkoordenoefening</option></select></label><p id="intro"><span id="over"></span> Geel is je rechterhand, blauw je linkerhand. De nummers zijn je vingers, met je duim als 1.</p></header>
 <div class="stage"><div class="w"><div id="say" aria-live="polite"></div></div>
 <canvas id="c" role="img" aria-label="Vallende noten boven een pianoklavier met twee handen"></canvas>
 <div class="w bar">
@@ -46,7 +46,7 @@ ol{padding-left:22px;max-width:68ch}li{margin-block:8px}
 <div class="seg" id="hand" role="group" aria-label="Hand"><button data-v="L">Links</button><button data-v="B">Beide</button><button data-v="R">Rechts</button></div>
 <button id="ped" aria-pressed="true">Pedaal</button>
 <label class="t">Galm <input id="galm" type="range" min="0" max="100"></label>
-<label class="t">Tempo <input id="bpm" type="range" min="30" max="160"><output id="bo"></output></label>
+<label class="t">Tempo <input id="bpm" type="range" min="30" max="160"><output id="bo"></output></label><button id="orig" aria-pressed="false"></button>
 <span id="snd" role="status"></span>
 <select id="loop" aria-label="Herhalen"><option value="all">Alles herhalen</option><option value="bar">Deze maat herhalen</option><option value="pair">Deze maat en de volgende</option><option value="four">Dit stuk van vier maten</option></select>
 <select id="key" aria-label="Toonsoort"><option value="0">Alleen witte toetsen</option><option value="4">Originele toonhoogte</option></select>
@@ -58,7 +58,7 @@ ol{padding-left:22px;max-width:68ch}li{margin-block:8px}
 <div><h2>Een ander nummer laden</h2><p>Heb je een MIDI-bestand (.mid)? Laad het hier. Je krijgt dan dezelfde vallende noten en handen. De vingers zijn bij een eigen bestand een ruwe schatting.</p>
 <p><label class="file">Kies MIDI-bestand<input id="mid" type="file" accept=".mid,.midi,audio/midi"></label> <button id="back" hidden>Terug naar mijn nummers</button></p><p id="msg" role="status"></p>
 <p>Het bestand blijft in je browser.</p></div></section>
-<footer>Parfum d’étoiles: <a href="https://onlinesequencer.net/5537671">Online Sequencer</a>. Futile Devices, filmversie: <a href="https://enpimusic.blogspot.com/2018/02/call-me-by-your-name-soundtrack-futile.html">bladmuziek van ENPI music</a>. Uitgebreide versie: <a href="https://onlinesequencer.net/5519314">Online Sequencer</a>. Te grote grepen zijn ingekort en de vingers zijn berekend, dus kies gerust een andere vinger als die beter ligt. Pianoklank: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano</a> van Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, ingekort.</footer></main>
+<footer>Parfum d’étoiles: <a href="https://onlinesequencer.net/5537671">Online Sequencer</a>. Mystery of Love: <a href="https://enpimusic.blogspot.com/2018/01/call-me-by-your-name-soundtrack-mystery.html">bladmuziek van ENPI music</a>. Futile Devices, filmversie: <a href="https://enpimusic.blogspot.com/2018/02/call-me-by-your-name-soundtrack-futile.html">bladmuziek van ENPI music</a>. Uitgebreide versie: <a href="https://onlinesequencer.net/5519314">Online Sequencer</a>. Te grote grepen zijn ingekort en de vingers zijn berekend, dus kies gerust een andere vinger als die beter ligt. Pianoklank: <a href="https://archive.org/details/SalamanderGrandPianoV3">Salamander Grand Piano</a> van Alexander Holm, <a href="https://creativecommons.org/licenses/by/3.0/">CC BY 3.0</a>, ingekort.</footer></main>
 <script>{
 const FD=`<li>Begin links op niveau 2. Je linkerhand speelt bijna overal hetzelfde patroon: mi, la, fa♯, do♯, fa♯, la, mi, la. Soms wordt de do♯ een si. Laat je hand meedraaien, dan haal je de mi met je duim.</li>
 <li>Kies “Dit stuk van vier maten” en zet “Wacht op mij” aan. Speel de noot op je echte piano en tik dan op “Volgende noot”.</li>
@@ -66,7 +66,13 @@ const FD=`<li>Begin links op niveau 2. Je linkerhand speelt bijna overal hetzelf
 <li>Zet ze samen op niveau 1, met links één noot per maat. Ga daarna naar niveau 2, met de volledige linkerhand.</li>
 <li>Gebruik het rechterpedaal, zodat de noten doorklinken. Wil je meer uitdaging? Kies dan “Uitgebreide versie” op niveau 3, met extra stemmen rechts.</li>
 <li>Zijn de zwarte toetsen lastig? Kies “Alleen witte toetsen”. Je speelt dan hetzelfde, maar lager dan de opname. Het volle tempo is 140.</li>`;
-const INFO={parfum:{t:'Parfum d’étoiles',vol:70,start:40,o:'Pianostuk van Ichiko Aoba, vrij en dromerig.',s:`<li>Leg je gsm dwars. Dit stuk gebruikt bijna het hele klavier.</li>
+const INFO={mol:{t:'Mystery of Love',vol:100,start:50,zoom:1.4,o:'Uit Call Me by Your Name, van Sufjan Stevens. Rechts speelt altijd maar één noot tegelijk.',s:`<li>Begin op niveau 1: rechts de melodie, links één lage noot per twee tellen.</li>
+<li>Kies “Dit stuk van vier maten” en zet “Wacht op mij” aan. De zang begint in maat 5.</li>
+<li>Oefen daarna links apart op niveau 2. Je speelt telkens drie noten van laag naar hoog, met je pink, dan je wijs- of middelvinger, dan je duim.</li>
+<li>Vanaf maat 29 blijft dat groepje zonder rust doorlopen. Speel het eerst traag en gelijkmatig.</li>
+<li>Zet beide handen samen. Lukt het foutloos, zet het tempo dan telkens 10 hoger. Het originele tempo is 100.</li>
+<li>Vanaf maat 37 komt het liedje nog eens terug, dus je leert maar de helft.</li>`},
+parfum:{t:'Parfum d’étoiles',vol:70,start:40,zoom:2.2,o:'Pianostuk van Ichiko Aoba, vrij en dromerig.',s:`<li>Leg je gsm dwars. Dit stuk gebruikt bijna het hele klavier.</li>
 <li>Begin op niveau 1 met “Dit stuk van vier maten” en “Wacht op mij”. Je speelt dan per hand één noot tegelijk.</li>
 <li>Leer eerst de vier openingsakkoorden. Laat de noten van onder naar boven na elkaar vallen, als een harp.</li>
 <li>In het midden lopen de noten rechts als een golf naar beneden en weer omhoog. Je duim gaat daar onder je hand door.</li>
@@ -178,7 +184,7 @@ function draw(now){
   const nw=wi(hi)+1;kw=Math.min(46,(W-8)/nw);x0=(W-kw*nw)/2;KH=Math.min(kw*6,H*.3,190);KT=H-KH-Math.max(84,Math.min(135,kw*3));
   g.fillStyle='#16213f';g.fillRect(0,0,W,H);
   g.textAlign='center';g.textBaseline='middle';
-  g.save();g.beginPath();g.rect(0,0,W,KT-22);g.clip();const base=KT-22,ppb=base/(!les()&&!midi&&S.src=='parfum'?2.2:5.2);
+  g.save();g.beginPath();g.rect(0,0,W,KT-22);g.clip();const base=KT-22,ppb=base/(!les()&&!midi&&INFO[S.src].zoom||5.2);
   g.strokeStyle='#ffffff22';g.lineWidth=1;for(let q=bi(pos),b;(b=bS(q))<pos+6&&q<=bars().length;q++){if(b<pos)continue;const y=base-(b-pos)*ppb;g.beginPath();g.moveTo(x0,y);g.lineTo(x0+kw*nw,y);g.stroke()}
   g.textAlign='center';g.textBaseline='middle';
   for(const x of song.n){if(x.t+x.d<pos||x.t>pos+6)continue;const w=blk(x.p)?kw*.66:kw*.86,y=base-(x.t-pos)*ppb,h=Math.max(12,x.d*ppb-3);
@@ -195,6 +201,8 @@ let H3=null;
 // welke vinger ligt waar: eerst de noten die nu klinken, daarna alleen wat in dezelfde greep past
 function near(h,b,m){const sg=h=='R'?1:-1;for(const x of song.n){if(x.h!=h||x.t+x.d<=(les()?b:pos))continue;if(x.t>=(les()?b+4:pos+1.1))break;
   for(const f in m){const df=x.f-f,dp=sg*(x.p-m[f]);if(df?dp*df<0||Math.abs(dp)>3.2*Math.abs(df)+6:dp){if(x.t>pos||les())return;for(const g in m)delete m[g];break}}m[x.f]=x.p}}
+// het echte tempo van wat er nu geladen is
+const vol=()=>midi?Math.max(30,Math.round(midi.bpm||120)):INFO[les()?'les':S.src].vol;
 // Handen: maten in toetsbreedtes (u), rechterhand; links is het spiegelbeeld
 const NX=[-2.15,-1.1,-.12,.88,1.85],LEN=[.55,1.95,2.25,2.05,1.5],KN=[[-1.5,1.25],[-1.12,.12],[-.38,-.08],[.38,.02],[1.08,.34]],RT=[.36,.31,.32,.31,.27],RB=[.46,.42,.43,.41,.36];
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
@@ -297,11 +305,12 @@ function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(on)step(dt
 function save(){try{localStorage.setItem('fd-piano',JSON.stringify(S))}catch{}}
 function ui(){$('play').textContent=on?'Pauze':'Speel';$('next').hidden=!S.wait;$('wait').setAttribute('aria-pressed',S.wait);
   for(const id of ['lev','hand'])for(const e of $(id).children)e.setAttribute('aria-pressed',e.dataset.v==S[id]);
-  for(const id of ['bpm','loop','key','names','src'])$(id).value=S[id];$('bo').textContent=S.bpm;$('galm').value=S.galm;$('ped').setAttribute('aria-pressed',S.ped);const two=!midi&&!les()&&!real[S.src].lv[3];$('lev').children[2].hidden=two;if(two&&S.lev=='3')$('lev').children[1].setAttribute('aria-pressed',true);$('lev').hidden=!!midi;$('key').hidden=!!midi||!les()&&!real[S.src].wit;$('back').hidden=!midi;const I=INFO[midi?'film':les()?'les':S.src];$('ttl').textContent=midi?'Jouw bestand':I.t;$('over').textContent=midi?'Je eigen MIDI-bestand.':I.o;if($('steps').dataset.k!=I.t){$('steps').dataset.k=I.t;$('steps').innerHTML=I.s}$('src').closest('label').hidden=!!midi||!real}
+  for(const id of ['bpm','loop','key','names','src']){if(id=='bpm')$('bpm').max=Math.max(160,vol());$(id).value=S[id]}$('bo').textContent=S.bpm;$('orig').textContent='Origineel tempo ('+vol()+')';$('orig').setAttribute('aria-pressed',S.bpm==vol());$('galm').value=S.galm;$('ped').setAttribute('aria-pressed',S.ped);const two=!midi&&!les()&&!real[S.src].lv[3];$('lev').children[2].hidden=two;if(two&&S.lev=='3')$('lev').children[1].setAttribute('aria-pressed',true);$('lev').hidden=!!midi;$('key').hidden=!!midi||!les()&&!real[S.src].wit;$('back').hidden=!midi;const I=INFO[midi?'film':les()?'les':S.src];$('ttl').textContent=midi?'Jouw bestand':I.t;$('over').textContent=midi?'Je eigen MIDI-bestand.':I.o;if($('steps').dataset.k!=I.t){$('steps').dataset.k=I.t;$('steps').innerHTML=I.s}$('src').closest('label').hidden=!!midi||!real}
 const toggle=()=>{audio();on=!on;if(!on)hush();ui()},go=()=>{audio();if(!on){on=true;ui()}advance()};
 $('play').onclick=toggle;$('next').onclick=go;
 $('wait').onclick=()=>{S.wait=!S.wait;if(!S.wait&&pend){pend=null;lastBar=-1}save();ui();say()};
 for(const id of ['lev','hand'])$(id).onclick=e=>{const v=e.target.dataset.v;if(!v)return;S[id]=v;save();id=='lev'?build():groups();seek(bS(barAt()));lastBar=-1;say()};
+$('orig').onclick=()=>{S.bpm=vol();save();ui()};
 $('bpm').oninput=e=>{S.bpm=+e.target.value;save();ui()};
 $('galm').oninput=e=>{S.galm=+e.target.value;save();mix()};
 $('ped').onclick=()=>{S.ped=!S.ped;save();ui()};
