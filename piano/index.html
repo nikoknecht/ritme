@@ -233,19 +233,29 @@ function draw(now){
   g.font='500 '+Math.min(13,kw*.58)+'px "DM Sans",sans-serif';
   for(let p=lo;p<=hi;p++)if(!blk(p)){const x=kx(p);g.fillStyle=act[p]?COL[act[p]]:fl(p)?'#ffe0b8':'#fbfaf6';rr(x-kw/2+.5,KT,kw-1,KH,4);g.fillStyle=act[p]?COL[act[p]]:'#cfd6ea';g.fillText(nm(p),x,KT-11)}
   for(let p=lo;p<=hi;p++)if(blk(p)){g.fillStyle=act[p]?COL[act[p]]:fl(p)?'#8f6d4a':'#0b1020';rr(kx(p)-kw*.31,KT,kw*.62,KH*.6,3)}
-  if(H3)H3(act);else{hand('L',act);hand('R',act)}}
+  if(H3)H3(act);else{const M=grepen();hand('L',act,M);hand('R',act,M)}}
 let H3=null;
 // welke vinger ligt waar: eerst de noten die nu klinken, daarna alleen wat in dezelfde greep past
 function near(h,b,m){const sg=h=='R'?1:-1;for(const x of song.n){if(x.h!=h||x.t+x.d<=(les()?b:pos))continue;if(x.t>=(les()?b+4:pos+1.1))break;
   for(const f in m){const df=x.f-f,dp=sg*(x.p-m[f]);if(df?dp*df<0||Math.abs(dp)>3.2*Math.abs(df)+6:dp){if(x.t>pos||les())return;for(const g in m)delete m[g];break}}m[x.f]=x.p}}
+// beide handen samen: een vinger die pas straks moet spelen, wijkt voor de andere hand
+function grepen(){const b=bS(barAt()),M={L:{},R:{}};for(const h of 'LR')if(sel({h}))near(h,b,M[h]);
+  const wan=(h,p)=>{for(const x of song.n)if(x.h==h&&x.p==p&&x.t+x.d>pos)return x.t<=pos+1e-6?0:x.t-pos;return 9};
+  for(let i=0;i<10;i++){const l=Object.keys(M.L),q=Object.keys(M.R);if(!l.length||!q.length)break;
+    const a=l.reduce((x,y)=>M.L[y]>M.L[x]?y:x),z=q.reduce((x,y)=>M.R[y]<M.R[x]?y:x);
+    const ta=wan('L',M.L[a]),tz=wan('R',M.R[z]),dx=kx(M.R[z])-kx(M.L[a]); // ook de vingers ernaast hebben plaats nodig
+    if(dx>=kw*.55&&(dx>=kw*(.6+.8*(a-1+z-1))||Math.max(ta,tz)<.3))break;if(!ta&&!tz){M.kruis=true;break}
+    if(ta>=tz)delete M.L[a];else delete M.R[z]}
+  const l=Object.values(M.L),q=Object.values(M.R);
+  if(l.length&&q.length&&!M.kruis)M.grens=(kx(Math.max(...l))+kx(Math.min(...q)))/2;
+  return M}
 // het echte tempo van wat er nu geladen is
 const vol=()=>midi?Math.max(30,Math.round(midi.bpm||120)):INFO[les()?'les':S.src].vol;
 // Handen: maten in toetsbreedtes (u), rechterhand; links is het spiegelbeeld
 const NX=[-2.15,-1.1,-.12,.88,1.85],LEN=[.55,1.95,2.25,2.05,1.5],KN=[[-1.5,1.25],[-1.12,.12],[-.38,-.08],[.38,.02],[1.08,.34]],RT=[.36,.31,.32,.31,.27],RB=[.46,.42,.43,.41,.36];
 const calm=matchMedia('(prefers-reduced-motion:reduce)');
-function hand(h,act){
-  const s=h=='R'?1:-1,u=kw,b=bS(barAt()),m={};
-  near(h,b,m);
+function hand(h,act,M){
+  const s=h=='R'?1:-1,u=kw,m=M[h];
   const fs=Object.keys(m).map(Number).sort();if(!fs.length&&!hx[h])return;
   if(fs.length){
     const a=fs[0],z=fs[fs.length-1],sp=a==z?1:Math.max(.85,Math.min(1.5,Math.abs(kx(m[z])-kx(m[a]))/((NX[z-1]-NX[a-1])*u)));
@@ -257,7 +267,9 @@ function hand(h,act){
       if(p&&n)x=(x+kx(m[p])+(kx(m[n])-kx(m[p]))*(f-p)/(n-p))/2;
       if(p)x=s*Math.max(s*x,s*kx(m[p])+.72*u*(f-p));if(n)x=s*Math.min(s*x,s*kx(m[n])-.72*u*(n-f));
       T.push([x,ky-LEN[f-1]*u*.86])}
-    T.push([cx,ky]);const o=hx[h],k=calm.matches?1:.2;hx[h]=o?T.map((t,i)=>t.map((v,j)=>o[i][j]+(v-o[i][j])*k)):T}
+    if(M.grens!=null)for(let f=1;f<=5;f++)if(!(f in m))T[f-1][0]=s*Math.max(s*T[f-1][0],s*M.grens+.35*u);
+    const an=hx[h=='R'?'L':'R'],weg=an&&sel({h:h=='R'?'L':'R'})?Math.max(0,Math.min(1.6*u,(3.8*u-s*(cx-an[5][0]))/2)):0;
+    T.push([cx+s*weg,ky]);const o=hx[h],k=calm.matches?1:.2;hx[h]=o?T.map((t,i)=>t.map((v,j)=>o[i][j]+(v-o[i][j])*k)):T}
   const [cx,ky]=hx[h][5],down=f=>m[f]!=null&&act[m[f]]==h,at=(x,y)=>[cx+s*x*u,ky+y*u];
   const F=KN.map((q,i)=>{const [x,y]=hx[h][i],t=[x,y+(down(i+1)?3:0)],k=at(...q),c=i?[k[0]+(t[0]-k[0])*.72,k[1]+(t[1]-k[1])*.5]:[k[0]+(t[0]-k[0])*.62,k[1]+(t[1]-k[1])*.3];
     return Array.from({length:17},(_,j)=>{const v=j/16,w=1-v;return[w*w*k[0]+2*w*v*c[0]+v*v*t[0],w*w*k[1]+2*w*v*c[1]+v*v*t[1],(RB[i]+(RT[i]-RB[i])*v+.025*Math.sin(v*Math.PI*2.5)**2)*u]})});
@@ -317,28 +329,43 @@ async function load3d(){
     const vh=H-KT,dpr=Math.min(devicePixelRatio||1,2),U=kw/.0235,k=calm.matches?1:.22,tags=[];
     if(sw!=W||sh!=vh){sw=W;sh=vh;rd.setPixelRatio(dpr);rd.setSize(W,vh,false);cam.right=W;cam.top=vh;cam.updateProjectionMatrix();floor.scale.set(W*2,vh*2,1);floor.position.set(W/2,vh/2,0);
       sun.position.set(W/2-260,vh/2+300,620);sun.target.position.set(W/2,vh/2,0);const c=sun.shadow.camera,m=W*.62+60;c.left=-m;c.right=m;c.top=m;c.bottom=-m;c.near=1;c.far=2000;c.updateProjectionMatrix()}
-    for(const h of 'LR'){const o=hands[h],s=h=='R'?1:-1,b=bS(barAt()),m={};o.G.visible=sel({h});if(!o.G.visible)continue;
-      near(h,b,m);
-      const fs=Object.keys(m).map(Number).sort();if(!fs.length&&!o.cur){o.G.visible=false;continue}
+    const M=grepen();
+    const reik=(h,uit)=>{const s=h=='R'?1:-1,m=M[h],fs=Object.keys(m).map(Number).sort(),over=M.kruis&&h=='L';if(!fs.length)return null;
+      const down=f=>act[m[f]]==h,g0=f=>[s*kx(m[f])/U,(vh-KH*(blk(m[f])?.46:over?.6:f==1?.86:.68))/U],a=fs[0],z=fs[fs.length-1];
+      let yaw=0;if(a!=z){const p=g0(a),q=g0(z);yaw=Math.max(-.22,Math.min(.22,.5*(Math.atan2(q[1]-p[1],q[0]-p[0])-Math.atan2(TY[z-1]-TY[a-1],TX[z-1]-TX[a-1]))))}
+      yaw=Math.min(.62,yaw+uit);
+      const cy=Math.cos(yaw),sy=Math.sin(yaw),nat=f=>[TX[f-1]*cy-TY[f-1]*sy,TX[f-1]*sy+TY[f-1]*cy],av=i=>fs.reduce((t,f)=>t+g0(f)[i]-nat(f)[i],0)/fs.length;
+      const wx=av(0),wy=av(1),t=[[wx,wy,yaw,over?.075:.036]],rand=M.grens!=null?s*M.grens/U+.012:-1e9;
+      for(let f=1;f<=5;f++){if(f in m){t.push([...g0(f),down(f)?.006:.013]);continue}
+        let x=wx+nat(f)[0],y=wy+nat(f)[1]-.004;const p=fs.filter(q=>q<f).pop(),n=fs.find(q=>q>f);if(p)x=Math.max(x,g0(p)[0]+.019*(f-p));if(n)x=Math.min(x,g0(n)[0]-.019*(n-f));
+        const rf=Math.min(rand+(f-1)*.011,n?g0(n)[0]-.014*(n-f):1e9);if(x<rf){if(f>1)y-=Math.min(.02,rf-x);x=rf}
+        if(f==1&&M.grens!=null&&x<rf+.03){ // vrije duim: gestrekt langs de hand, niet krom naar de andere
+          const bx=wx-.02*cy-.02*sy,by=wy-.02*sy+.02*cy;x=Math.max(rf,Math.min(bx,wx+nat(1)[0]+.012));y=by+Math.sqrt(Math.max(.0036,.0068-(x-bx)**2))}t.push([x,y,.017])}
+      return t};
+    const ziet={L:sel({h:'L'}),R:sel({h:'R'})},doel={L:ziet.L?reik('L',0):null,R:ziet.R?reik('R',0):null};
+    for(const h of 'LR'){const a=h=='R'?'L':'R';if(ziet[h]&&!doel[h]&&!hands[h].cur&&doel[a]&&song.n.some(x=>x.h==h)){ // nog niets te doen: rust naast de andere hand
+      const wx=-doel[a][0][0]+.135,wy=doel[a][0][1]-.015;doel[h]=[[wx,wy,.1,.036],...TX.map((x,i)=>[wx+x,wy+TY[i]-.006,.017])]}}
+    if(ziet.L&&ziet.R){ // polsen uit elkaar: ellebogen naar buiten, vingertoppen blijven op hun toets
+      let uit=0;const top=h=>Math.min(...doel[h].slice(1).map(v=>v[0])),pols=h=>(h=='R'?1:-1)*(doel[h]||hands[h].doel||[[NaN]])[0][0];
+      for(let n=0;n<8;n++){const te=.12-(pols('R')-pols('L'));if(!(te>.001))break;uit=Math.min(.6,uit+te/2/.14);
+        for(const h of 'LR'){const q=reik(h,uit);if(q)doel[h]=q;else if(hands[h].doel){doel[h]=hands[h].doel.map(v=>[...v]);for(const v of doel[h])v[0]+=te/2}}}
+      for(const h of 'LR')if(!Object.keys(M[h]).length&&hands[h].doel){doel[h]??=hands[h].doel.map(v=>[...v]);const a=h=='R'?'L':'R';doel[a]??=hands[a].doel;if(!doel[a])continue;const ov=.05-top(h)-top(a);if(ov>0)for(const v of doel[h])v[0]+=ov}}
+    for(const h of 'LR'){const o=hands[h],s=h=='R'?1:-1,m=M[h];o.G.visible=ziet[h];if(!o.G.visible)continue;
+      const t=doel[h];if(!t&&!o.cur){o.G.visible=false;continue}
       const down=f=>m[f]!=null&&act[m[f]]==h;
-      if(fs.length){const g0=f=>[s*kx(m[f])/U,(vh-KH*(blk(m[f])?.46:f==1?.86:.68))/U],a=fs[0],z=fs[fs.length-1];
-        let yaw=0;if(a!=z){const p=g0(a),q=g0(z);yaw=Math.max(-.22,Math.min(.22,.5*(Math.atan2(q[1]-p[1],q[0]-p[0])-Math.atan2(TY[z-1]-TY[a-1],TX[z-1]-TX[a-1]))))}
-        const cy=Math.cos(yaw),sy=Math.sin(yaw),nat=f=>[TX[f-1]*cy-TY[f-1]*sy,TX[f-1]*sy+TY[f-1]*cy],av=i=>fs.reduce((t,f)=>t+g0(f)[i]-nat(f)[i],0)/fs.length;
-        const wx=av(0),wy=av(1),t=[[wx,wy,yaw]];
-        for(let f=1;f<=5;f++){if(f in m){t.push([...g0(f),down(f)?.006:.013]);continue}
-          let x=wx+nat(f)[0];const p=fs.filter(q=>q<f).pop(),n=fs.find(q=>q>f);if(p)x=Math.max(x,g0(p)[0]+.019*(f-p));if(n)x=Math.min(x,g0(n)[0]-.019*(n-f));t.push([x,wy+nat(f)[1]-.004,.017])}
+      if(t){o.doel=t;
         o.cur=o.cur?o.cur.map((r,i)=>r.map((v,j)=>v+(t[i][j]-v)*(i&&j==2?Math.min(1,k*2):k))):t}
-      const [wx,wy,yaw]=o.cur[0],pq=new Q().setFromAxisAngle(Z,yaw).multiply(new Q().setFromAxisAngle(X,.07)),base=new V(wx,wy,.036);
+      const [wx,wy,yaw,hoog]=o.cur[0],pq=new Q().setFromAxisAngle(Z,yaw).multiply(new Q().setFromAxisAngle(X,.07)),base=new V(wx,wy,hoog);
       o.G.scale.set(s*U,U,U);
       for(const n in o.R){o.B[n].position.copy(o.R[n].p).applyQuaternion(pq).add(base);o.B[n].quaternion.copy(pq).multiply(o.R[n].q)}
-      o.sl.position.copy(base);o.sl.position.z-=.003;o.sl.quaternion.setFromAxisAngle(Z,yaw*.6);
+      o.sl.position.copy(base);o.sl.position.z-=.003;o.sl.quaternion.setFromAxisAngle(Z,yaw*.85);
       for(let i=0;i<5;i++){const q=solve(o,i,base,pq,new V(...o.cur[i+1]));tags.push([s*q.x*U,KT+vh-q.y*U,i+1,down(i+1),h])}}
     rd.render(sc,cam);g.drawImage(rd.domElement,0,KT,W,vh);
     const r=Math.max(6.5,Math.min(11,kw*.26));g.textAlign='center';g.textBaseline='middle';
     for(const [x,y,f,d,h] of tags){g.fillStyle=d?(h=='L'?'#1463b8':'#c8283f'):'#fff6ecdd';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle=d?'#fff':'#5a3428';g.font='700 '+r*1.4+'px "DM Sans",sans-serif';g.fillText(f,x,y+r*.08)}};
-  run.reset=h=>hands[h].cur=null;return run}
+  run.reset=h=>hands[h].cur=hands[h].doel=null;return run}
 load3d().then(f=>H3=f).catch(e=>console.warn('3D-handen niet beschikbaar',e));
-function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(on)step(dt);if(ac&&voices.size)damp();if(W)draw(now);requestAnimationFrame(frame)}
+function frame(now){const dt=Math.min(.1,(now-last)/1000);last=now;if(on)step(dt);if(ac&&voices.size)damp();if(W>60&&H>60)draw(now);requestAnimationFrame(frame)}
 function save(){try{localStorage.setItem('fd-piano',JSON.stringify(S))}catch{}}
 function ui(){$('play').textContent=on?'Pauze':'Speel';$('next').hidden=!S.wait;$('wait').setAttribute('aria-pressed',S.wait);
   for(const id of ['lev','hand'])for(const e of $(id).children)e.setAttribute('aria-pressed',e.dataset.v==S[id]);
