@@ -42,7 +42,7 @@ def meet(wav,noten,lied):
         T=sorted(g);top=[max(g[t]) for t in T];hw=sum(1 for i in range(len(T)-3) if top[i]==top[i+2]!=top[i+1]==top[i+3] and (T[i+3]-T[i])*sb<1.35)
         out.append(dict(maat=k+1,t=bs[k],ruw=float(np.mean(R)) if R else 0,rmax=float(np.max(R)) if R else 0,helder=float(np.mean(C)) if C else 0,db=20*np.log10(np.sqrt((seg**2).mean())+1e-5),
             bots=sum(q for q,*_ in bo),bw=max(bo)[1:] if bo else None,heen=hw,n=len(T),dicht=len(set(round(n[0],2) for n in N))/((z-a)),grepen=[tuple(sorted({p%12 for p in g[t]})) for t in T if len(g[t])>1],
-            fig=tuple((round(n[0]-bs[k],2),n[2]) for n in N),rf=tuple((round(n[0]-bs[k],2),n[2]) for n in rh)))
+            fig=tuple(sorted((round(n[0]-bs[k],2),n[2]) for n in N)),rf=tuple(sorted((round(n[0]-bs[k],2),n[2]) for n in rh))))
     return out
 
 HIER=os.path.dirname(os.path.abspath(__file__))
