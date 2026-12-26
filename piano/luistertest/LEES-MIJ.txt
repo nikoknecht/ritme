@@ -1,0 +1,11 @@
+Luistertest voor de Oefenpiano
+Neemt een liedje op met de klankcode van de app zelf (pedaal, galm, aanslag) en meet per maat.
+python3 luister.py ain ../noten.js [vorige-noten.js] [1-54]
+noten.js staat niet in deze map op GitHub, wel in de Oefenpiano zelf. Nodig: node met playwright, python met numpy.
+
+Geijkt op All I Need, opbouw (maat 1-54):
+- versie 5 en 6 ("sirene"): alarm sirene. Ravel geeft dit alarm ook, daar hoort het bij het stuk.
+- versie 5 en 7 (mi-sol-si te vaak): alarm zelfde greep.
+- versie 9 (beter bevonden) en de outro (goed bevonden): geen alarm.
+- versie 10 (afgekeurd): GEEN alarm. Geen enkele klankmeting scheidt ze van versie 9. Enkel de vergelijking met versie 9 wijst op de nieuwe re#.
+Dichter bij de studio-opname was dus niet mooier op piano. Het oor van de gebruiker beslist.

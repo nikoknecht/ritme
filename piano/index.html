@@ -33,6 +33,7 @@ section{padding-block:30px 8px}
 ol{padding-left:22px;max-width:68ch}li{margin-block:8px}
 .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px 48px}
 .file{display:inline-flex;align-items:center;background:var(--ink);color:var(--bg)}.file input{position:absolute;opacity:0;width:1px;height:1px}
+#raar{min-width:128px}#rl{display:flex;flex-wrap:wrap;gap:10px;margin-block:12px}#rl span{display:inline-flex;background:var(--pan);border-radius:22px}#rl button{border:0}#rl button+button{padding-inline:6px 16px;min-width:44px}#rl [data-a]{padding-right:8px}#rt{width:100%;height:130px;font:16px/1.5 "DM Sans",system-ui,sans-serif;padding:12px;border-radius:14px;border:1.5px solid currentColor;background:none;color:inherit}#rm{font-weight:700}
 #msg{font-weight:700;color:var(--red)}footer{padding-block:20px 40px;font-size:14px}
 [hidden]{display:none!important}
 #top{display:none}
@@ -41,7 +42,7 @@ header{display:none}
 .stage{position:relative;display:flex;flex-direction:column;height:100vh;height:100dvh;min-height:260px;overflow:hidden;padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
 #top{display:flex;gap:8px;align-items:center;padding:4px 10px}
 #top button,#top select{min-height:40px;padding-block:4px;white-space:nowrap}#top #play{min-width:88px}
-#top .pick{flex:1;margin:0;font-size:0;justify-content:flex-end}#top .pick select{width:100%;max-width:290px;background:none;color:#fff;border-color:#fff;text-overflow:ellipsis}
+#next:not([hidden])~#raar{display:none}#top .pick{flex:1;margin:0;font-size:0;justify-content:flex-end}#top .pick select{width:100%;max-width:290px;background:none;color:#fff;border-color:#fff;text-overflow:ellipsis}
 .stage>.w:has(#say){position:absolute;z-index:1;top:50px;left:env(safe-area-inset-left);padding-inline:10px;pointer-events:none}
 #say{min-height:0;padding:3px 10px;border-radius:12px;background:#16213fd9;font-size:15px}#say:empty{display:none}
 canvas{flex:1;height:0;min-height:0}
@@ -53,7 +54,7 @@ main{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-i
 <div class="stage"><div id="top"><button id="more" aria-expanded="false" aria-controls="opt">Opties</button></div><div class="w"><div id="say" aria-live="polite"></div></div>
 <canvas id="c" role="img" aria-label="Vallende noten boven een pianoklavier met twee handen"></canvas>
 <div class="w bar" id="opt">
-<button id="play">Speel</button><button id="next" hidden>Volgende noot</button><button id="wait" aria-pressed="false">Wacht op mij</button>
+<button id="play">Speel</button><button id="next" hidden>Volgende noot</button><button id="wait" aria-pressed="false">Wacht op mij</button><button id="raar">Klinkt raar</button>
 <div class="seg" id="lev" role="group" aria-label="Niveau"><button data-v="1">Niveau 1</button><button data-v="2">2</button><button data-v="3">3</button></div>
 <div class="seg" id="hand" role="group" aria-label="Hand"><button data-v="L">Links</button><button data-v="B">Beide</button><button data-v="R">Rechts</button></div>
 <button id="ped" aria-pressed="true">Pedaal</button>
@@ -65,6 +66,8 @@ main{padding-inline:max(16px,env(safe-area-inset-left)) max(16px,env(safe-area-i
 <select id="names" aria-label="Notennamen"><option value="do">do re mi</option><option value="c">C D E</option></select>
 </div></div>
 <main class="w">
+<section id="rs" hidden><h2>Klinkt raar</h2><p>Dit heb je aangetikt terwijl je luisterde. Tik op een maat om ze opnieuw te horen. Klaar? Kopieer de lijst en plak ze in de chat met Claude.</p><div id="rl"></div>
+<p><button id="rk">Kopieer de lijst</button> <button id="rw">Lijst wissen</button></p><p id="rm" role="status"></p><textarea id="rt" readonly hidden aria-label="Lijst om te kopiëren"></textarea></section>
 <section><h2 id="ch">De akkoorden</h2><p id="chp">Tik op een akkoord om erheen te springen.</p><div id="cards"></div></section>
 <section class="two"><div><h2>Zo leer je het</h2><ol id="steps"></ol></div>
 <div><h2>Een ander nummer laden</h2><p>Heb je een MIDI-bestand (.mid)? Laad het hier. Je krijgt dan dezelfde vallende noten en handen. De vingers zijn bij een eigen bestand een ruwe schatting.</p>
@@ -384,9 +387,24 @@ const toggle=()=>{audio();on=!on;if(!on)hush();else if(!pend&&(lead>0||pos-bS(ba
 const vol1=()=>{const l=real&&real[S.src]?.lv;return l?'3':'1'};
 const mq=matchMedia('(orientation:landscape) and (max-height:500px)'),stage=document.querySelector('.stage'),pick=$('src').closest('label');
 const opties=o=>{stage.classList.toggle('open',o);$('more').setAttribute('aria-expanded',o);$('more').textContent=o?'Sluit':'Opties'};
-const plaats=()=>{const b=[$('play'),$('next'),$('wait')];opties(false);if(mq.matches){$('more').before(...b,pick);scrollTo(0,0)}else{$('opt').prepend(...b);$('ttl').after(pick)}};
+const plaats=()=>{const b=[$('play'),$('next'),$('wait'),$('raar')];opties(false);if(mq.matches){$('more').before(...b,pick);scrollTo(0,0)}else{$('opt').prepend(...b);$('ttl').after(pick)}};
 mq.addEventListener('change',plaats);plaats();
 $('more').onclick=()=>opties(!stage.classList.contains('open'));cv.addEventListener('click',()=>opties(false));
+// "Klinkt raar": onthoudt de maat waar je tikt. Je tikt altijd iets te laat, dus telt de plek van 0,6 seconde eerder.
+let RL=[];try{const q=JSON.parse(localStorage.getItem('fd-raar')||'[]');if(Array.isArray(q))RL=q.filter(x=>x&&x.t&&x.m>0)}catch{}
+const rTitel=()=>midi?'Eigen bestand':INFO[S.src].t;
+function rToon(){try{localStorage.setItem('fd-raar',JSON.stringify(RL))}catch{}
+  $('rs').hidden=!RL.length;const box=$('rl');box.textContent='';$('rt').hidden=true;
+  RL.forEach((x,i)=>{const s=document.createElement('span'),a=document.createElement('button'),z=document.createElement('button');a.dataset.a=1;a.textContent=x.t+', maat '+x.m;z.textContent='✕';z.setAttribute('aria-label','Haal '+x.t+', maat '+x.m+' weg');
+    a.onclick=()=>{if(!midi&&INFO[x.s]&&real?.[x.s]){if(S.src!=x.s||S.lev!=x.l){if(S.src!=x.s)S.bpm=x.b;S.src=x.s;S.lev=x.l;on=false;for(const h of 'LR')if(H3)H3.reset(h);save();build()}
+      seek(bS(Math.max(0,x.m-1)));say();$('say').scrollIntoView({block:'start',behavior:calm.matches?'auto':'smooth'})}};
+    z.onclick=()=>{RL.splice(i,1);$('rm').textContent='';rToon()};s.append(a,z);box.append(s)})}
+const rTekst=()=>{const g=new Map();for(const x of RL){const k=x.t+', niveau '+x.l+(x.h=='B'?'':x.h=='L'?', alleen links':', alleen rechts')+(x.p?'':', zonder pedaal')+', tempo '+x.b;g.has(k)||g.set(k,[]);g.get(k).push('maat '+x.m+' (tel '+x.q+')')}
+  return 'Klinkt raar in de Oefenpiano:\n'+[...g].map(([k,v])=>'- '+k+': '+v.join(', ')).join('\n')};
+let rk0;$('raar').onclick=()=>{const p=Math.max(rng[0],pos-(on&&!pend?.6*S.bpm/60:0)),b=bi(p),x={t:rTitel(),s:midi?'':S.src,l:midi?'eigen':S.lev,h:S.hand,p:S.ped,b:S.bpm,m:b+1,q:Math.floor(p-bS(b)+1e-6)+1};
+  if(!RL.some(y=>y.t==x.t&&y.l==x.l&&y.m==x.m&&y.h==x.h))RL.push(x);$('rm').textContent='';rToon();$('raar').textContent='Maat '+x.m+' ✓';clearTimeout(rk0);rk0=setTimeout(()=>$('raar').textContent='Klinkt raar',1400)};
+$('rk').onclick=async()=>{const s=rTekst();try{await navigator.clipboard.writeText(s);$('rm').textContent='Gekopieerd. Plak ze nu in de chat.'}catch{const e=$('rt');e.value=s;e.hidden=false;e.focus();e.select();let ok=false;try{ok=document.execCommand('copy')}catch{}$('rm').textContent=ok?'Gekopieerd. Plak ze nu in de chat.':'Kopiëren lukt hier niet vanzelf. Houd je vinger op de tekst en kies Kopieer.'}};
+$('rw').onclick=()=>{RL=[];$('rm').textContent='';rToon()};rToon();
 $('cards').addEventListener('click',()=>{if(mq.matches)scrollTo({top:0})});
 $('play').addEventListener('click',()=>opties(false));$('play').onclick=toggle;$('next').onclick=go;
 $('wait').onclick=()=>{S.wait=!S.wait;if(!S.wait&&pend){pend=null;lastBar=-1}save();ui();say()};
