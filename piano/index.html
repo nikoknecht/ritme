@@ -92,7 +92,8 @@ ain:{t:'All I Need',outro:54,vol:88,start:60,zoom:1.3,o:'Van Radiohead. Enkel de
 <li>De klokjes (do, si, la, sol, fa♯, re) hoor je het eerst in maat 11 en 12. Leer die apart, want ze komen vaak terug.</li>
 <li>Vanaf maat 23 klimt rechts een lijntje: si, do, re, mi. Van maat 33 tot 47 spelen de klokjes door.</li>
 <li>Vanaf net vóór maat 48 wordt alles rustig, zoals in het nummer. Links speelt nog één lange lage noot per vier tellen, met een kort nootje ervoor. Rechts sla je op elke tel zacht hetzelfde akkoord: dun, dun, dun, dun. Speel het stil en gelijkmatig.</li>
-<li>De outro begint net vóór maat 56 met de lage do en een zacht akkoord dat blijft liggen. Anderhalve tel later vallen de dikke akkoorden in. Rechts sla je één dik akkoord: re, mi, fa♯, la en si met vinger 1 tot 5. Over mi en sol wordt dat do, mi, fa♯ en si.</li>
+<li>Net vóór maat 55 komt de aanloop: vijf slagen met beide handen samen, op de bas mi, si, sol, re, do. Dan valt de drop.</li>
+<li>De outro begint net vóór maat 56 met de lage do en een zacht akkoord dat blijft liggen. Anderhalve tel later vallen de dikke akkoorden in. Rechts sla je één dik akkoord: re en mi samen met je duim, dan fa♯, la, si en de hoge re met je pink. De slagen zijn niet even hard: PUM, zacht, PUM, zacht, PUM. Over mi en sol wordt dat do, mi, fa♯ en si.</li>
 <li>Vanaf maat 62 klimt de bovenste noot telkens: si, do, re, mi. Tik “61–64” aan om dat te oefenen.</li>
 <li>Begin traag, op 60. Het volle tempo is 88.</li>`},
 mia:{t:'Mia & Sebastian’s Theme',vol:120,start:50,zoom:.85,u:'Stukje',o:'Uit La La Land, van Justin Hurwitz. Zoals in de film: eerst het stille thema, dan de wilde lopen in het restaurant.',s:`<li>Niveau 3 is wat je in de film hoort. Begin op niveau 1, dan leer je eerst de melodie.</li>
@@ -147,11 +148,12 @@ function build(){
       if(S.lev=='3'){[0,1,2,1].forEach((i,j)=>L(i,j,.95));[0,2,1,2,0,2,1,2].forEach((i,j)=>R(i,j/2,.47))}});
     song={n,len:SEQ.length*4,bar:4}}
   song.n.sort((a,b)=>a.t-b.t||a.p-b.p);
+  song.n.forEach((x,i)=>{const y=song.n[i+1];if(y&&x.h=='R'&&y.h=='R'&&x.f==1&&y.f==1&&y.t==x.t&&y.p-x.p<3)x.duo=y.duim2=true});
   lo=Math.min(...song.n.map(x=>x.p))-1;hi=Math.max(...song.n.map(x=>x.p))+1;while(blk(lo))lo--;while(blk(hi))hi++;
   groups();hx={L:null,R:null};cards();seek(Math.min(pos,song.len-.01));
 }
 const sel=x=>S.hand=='B'||x.h==S.hand;
-let G=[];
+let G=[];const duim2={L:false,R:false};
 function groups(){G=[];for(const x of song.n)if(sel(x)){const q=G[G.length-1];q&&x.t-q.t<.04?q.n.push(x):G.push({t:x.t,n:[x]})}}
 // maten: vaste lengte, of een eigen lijst met beginpunten (song.bs) bij een vrij ritme
 const bars=()=>song.bs||(song.bs=Array.from({length:Math.ceil(song.len/song.bar)},(_,i)=>i*song.bar));
@@ -249,8 +251,8 @@ function draw(now){
   if(H3)H3(act);else{const M=grepen();hand('L',act,M);hand('R',act,M)}}
 let H3=null;
 // welke vinger ligt waar: eerst de noten die nu klinken, daarna alleen wat in dezelfde greep past
-function near(h,b,m){const sg=h=='R'?1:-1;for(const x of song.n){if(x.h!=h||x.t+x.d<=(les()?b:pos))continue;if(x.t>=(les()?b+4:pos+1.1))break;
-  for(const f in m){const df=x.f-f,dp=sg*(x.p-m[f]);if(df?dp*df<0||Math.abs(dp)>3.2*Math.abs(df)+6:dp){if(x.t>pos||les())return;for(const g in m)delete m[g];break}}m[x.f]=x.p}}
+function near(h,b,m){const sg=h=='R'?1:-1;for(const x of song.n){if(x.h!=h||x.duo||x.t+x.d<=(les()?b:pos))continue;if(x.t>=(les()?b+4:pos+1.1))break;
+  for(const f in m){const df=x.f-f,dp=sg*(x.p-m[f]);if(df?dp*df<0||Math.abs(dp)>3.2*Math.abs(df)+6:dp){if(x.t>pos||les())return;for(const g in m)delete m[g];break}}m[x.f]=x.p;if(x.f==1)duim2[h]=!!x.duim2}}
 // beide handen samen: een vinger die pas straks moet spelen, wijkt voor de andere hand
 function grepen(){const b=bS(barAt()),M={L:{},R:{}};for(const h of 'LR')if(sel({h}))near(h,b,M[h]);
   const wan=(h,p)=>{for(const x of song.n)if(x.h==h&&x.p==p&&x.t+x.d>pos)return x.t<=pos+1e-6?0:x.t-pos;return 9};
@@ -344,7 +346,7 @@ async function load3d(){
       sun.position.set(W/2-260,vh/2+300,620);sun.target.position.set(W/2,vh/2,0);const c=sun.shadow.camera,m=W*.62+60;c.left=-m;c.right=m;c.top=m;c.bottom=-m;c.near=1;c.far=2000;c.updateProjectionMatrix()}
     const M=grepen();
     const reik=(h,uit)=>{const s=h=='R'?1:-1,m=M[h],fs=Object.keys(m).map(Number).sort(),over=M.kruis&&h=='L';if(!fs.length)return null;
-      const down=f=>act[m[f]]==h,g0=f=>[s*kx(m[f])/U,(vh-KH*(blk(m[f])?.46:over?.6:f==1?.86:.68))/U],a=fs[0],z=fs[fs.length-1];
+      const down=f=>act[m[f]]==h,g0=f=>[(s*kx(m[f])-(f==1&&duim2[h]?kw/2:0))/U,(vh-KH*(blk(m[f])?.46:over?.6:f==1?.86:.68))/U],a=fs[0],z=fs[fs.length-1];
       let yaw=0;if(a!=z){const p=g0(a),q=g0(z);yaw=Math.max(-.22,Math.min(.22,.5*(Math.atan2(q[1]-p[1],q[0]-p[0])-Math.atan2(TY[z-1]-TY[a-1],TX[z-1]-TX[a-1]))))}
       yaw=Math.min(.62,yaw+uit);
       const cy=Math.cos(yaw),sy=Math.sin(yaw),nat=f=>[TX[f-1]*cy-TY[f-1]*sy,TX[f-1]*sy+TY[f-1]*cy],av=i=>fs.reduce((t,f)=>t+g0(f)[i]-nat(f)[i],0)/fs.length;
