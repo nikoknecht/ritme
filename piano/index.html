@@ -91,9 +91,9 @@ ain:{t:'All I Need',outro:54,vol:88,start:60,zoom:1.3,o:'Van Radiohead. Enkel de
 <li>Rechts speel je de strijkers met telkens twee noten: re en fa♯, mi en sol, si en fa♯, mi en sol. Op niveau 3 komt vanaf maat 6 de onderste noot er hoger nog eens bij.</li>
 <li>De klokjes (do, si, la, sol, fa♯, re) hoor je het eerst in maat 11 en 12. Leer die apart, want ze komen vaak terug.</li>
 <li>Vanaf maat 23 klimt rechts een lijntje: si, do, re, mi. Van maat 33 tot 47 spelen de klokjes door.</li>
-<li>Vanaf net vóór maat 48 wordt alles rustig, zoals in het nummer. Links speelt nog één lange lage noot per vier tellen, met een kort nootje ervoor. Rechts sla je op elke tel zacht hetzelfde akkoord: dun, dun, dun, dun. Speel het stil en gelijkmatig.</li>
-<li>Net vóór maat 55 komt de aanloop: vier slagen met beide handen samen, op de bas mi, si, sol, re.</li>
-<li>De outro begint net vóór maat 56 met de lage do, helemaal alleen. Anderhalve tel later vallen de dikke akkoorden in. Rechts sla je één dik akkoord: re en mi samen met je duim, dan fa♯, la, si en de hoge re met je pink. De slagen zijn niet even hard: PUM, zacht, PUM, zacht, PUM. Over mi en sol wordt dat do, mi, fa♯ en si.</li>
+<li>Vanaf net vóór maat 49 wordt alles rustig, zoals in het nummer. Links komt de lange lage noot een halve tel te vroeg, dus net vóór de één. Rechts sla je daarna precies op elke tel zacht hetzelfde akkoord: doem, dun, dun, dun, dun. Tik met je voet mee met rechts.</li>
+<li>Net vóór maat 55 komt de aanloop. Links speelt vijf slagen: mi, si, sol, re en de lage do. Rechts tikt daar nog drie akkoorden door en stopt dan.</li>
+<li>De outro begint net vóór maat 56 met die lage do, helemaal alleen. Anderhalve tel later vallen de dikke akkoorden in. Rechts sla je één dik akkoord: re en mi samen met je duim, dan fa♯, la, si en de hoge re met je pink. De slagen zijn niet even hard: PUM, zacht, PUM, zacht, PUM. Over mi en sol wordt dat do, mi, fa♯ en si.</li>
 <li>Vanaf maat 62 klimt de bovenste noot telkens: si, do, re, mi. Tik “61–64” aan om dat te oefenen.</li>
 <li>Begin traag, op 60. Het volle tempo is 88.</li>`},
 mia:{t:'Mia & Sebastian’s Theme',vol:120,start:50,zoom:.85,u:'Stukje',o:'Uit La La Land, van Justin Hurwitz. Zoals in de film: eerst het stille thema, dan de wilde lopen in het restaurant.',s:`<li>Niveau 3 is wat je in de film hoort. Begin op niveau 1, dan leer je eerst de melodie.</li>
@@ -187,7 +187,10 @@ function room(){ // galm van een zaaltje: eerste weerkaatsingen en een staart di
   return b}
 function setup(){if(ac)return;try{
   ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
-  const lim=ac.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=5;lim.knee.value=12;lim.attack.value=.004;lim.release.value=.25;lim.connect(ac.destination);
+  const lim=ac.createDynamicsCompressor();lim.threshold.value=-9;lim.ratio.value=5;lim.knee.value=12;lim.attack.value=.004;lim.release.value=.25;
+  // luider, met een begrenzer en een zachte rand zodat het niet kraakt
+  const op=ac.createGain(),top=ac.createDynamicsCompressor(),zacht=ac.createWaveShaper(),c=new Float32Array(4097);op.gain.value=2;top.threshold.value=-3;top.ratio.value=12;top.knee.value=4;top.attack.value=.002;top.release.value=.16;
+  for(let i=0;i<4097;i++){const x=(i-2048)/2048*3,a=Math.abs(x);c[i]=Math.sign(x)*(a<.7?a:.7+.27*Math.tanh((a-.7)/.27))}zacht.curve=c;const kl=ac.createGain();kl.gain.value=1/3;lim.connect(op);op.connect(top);top.connect(kl);kl.connect(zacht);zacht.connect(ac.destination);
   dry=ac.createGain();dry.connect(lim);wet=ac.createGain();const cv=ac.createConvolver(),lo=ac.createBiquadFilter();cv.buffer=room();lo.type='highpass';lo.frequency.value=170;wet.connect(lo);lo.connect(cv);cv.connect(lim);mix();
   const L=[];for(let m=24;m<=69;m+=3)L.push('z'+m);for(let m=60;m<=96;m+=3)L.push('h'+m);let k=0;
   const load=async q=>{const r=await fetch('klank/'+q+'.mp3');if(!r.ok)throw 0;const a=await r.arrayBuffer(),b=await new Promise((y,n)=>ac.decodeAudioData(a,y,n)),d=b.getChannelData(0);
